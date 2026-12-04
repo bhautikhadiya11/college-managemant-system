@@ -3,6 +3,8 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle, AlertCircle, Save, BarChart2, BookOpen, Users, Calendar, TrendingUp, X, Pencil, FileDown, FileSpreadsheet } from 'lucide-react';
 import PageLoader from '../../components/PageLoader';
+import DatePickerField from '../../components/DatePickerField';
+import { getLocalTodayString, getLocalMonthsAgoString } from '../../utils/dateUtils';
 
 /* ─── Design tokens ─────────────────────────────────────── */
 const styles = `
@@ -716,7 +718,8 @@ const AttendancePage = () => {
   const [subjects, setSubjects] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState(null);
   const [students, setStudents] = useState([]);
-  const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
+  const todayStr = getLocalTodayString();
+  const [attendanceDate, setAttendanceDate] = useState(() => getLocalTodayString());
   const [attendanceDivision, setAttendanceDivision] = useState('A');
   const [reportDivision, setReportDivision] = useState('All');
   const [attendanceTimeSlot, setAttendanceTimeSlot] = useState('09:00 - 10:00');
@@ -726,11 +729,8 @@ const AttendancePage = () => {
   const [message, setMessage] = useState({ type: '', text: '' });
 
   // Report states
-  const [reportFromDate, setReportFromDate] = useState(() => {
-    const d = new Date(); d.setMonth(d.getMonth() - 1);
-    return d.toISOString().split('T')[0];
-  });
-  const [reportToDate, setReportToDate] = useState(new Date().toISOString().split('T')[0]);
+  const [reportFromDate, setReportFromDate] = useState(() => getLocalMonthsAgoString(1));
+  const [reportToDate, setReportToDate] = useState(() => getLocalTodayString());
   const [reportStudents, setReportStudents] = useState([]);
   const [reportTotalSessions, setReportTotalSessions] = useState(0);
   const [loadingReport, setLoadingReport] = useState(false);
@@ -851,8 +851,13 @@ const AttendancePage = () => {
 
   // Fetch attendance report for a subject over a date range
   const fetchAttendanceReport = async () => {
+    const currentToday = getLocalTodayString();
     if (!selectedSubject?._id || !reportFromDate || !reportToDate) {
       setMessage({ type: 'error', text: 'Please select a subject and both dates' });
+      return;
+    }
+    if (reportFromDate > currentToday || reportToDate > currentToday) {
+      setMessage({ type: 'error', text: 'Future dates are not allowed. You can generate reports up to today only.' });
       return;
     }
     if (reportFromDate > reportToDate) {
@@ -897,6 +902,10 @@ const AttendancePage = () => {
 
   const submitEdit = async () => {
     if (!editingRow || !editDate || !editStatus || !selectedSubject?._id) return;
+    if (editDate > getLocalTodayString()) {
+      setMessage({ type: 'error', text: 'Cannot edit attendance for a future date.' });
+      return;
+    }
     setEditSaving(true);
     try {
       const token = sessionStorage.getItem('authToken');
@@ -1185,12 +1194,12 @@ const AttendancePage = () => {
                           <option value="02:00 - 03:00">02:00 - 03:00</option>
                           <option value="03:00 - 04:00">03:00 - 04:00</option>
                         </select>
-                        <input
-                          type="date"
+                        <DatePickerField
                           value={attendanceDate}
-                          min={new Date().toISOString().split('T')[0]}
-                          max={new Date().toISOString().split('T')[0]}
-                          onChange={(e) => setAttendanceDate(e.target.value)}
+                          minDate={todayStr}
+                          maxDate={todayStr}
+                          onChange={setAttendanceDate}
+                          labelTitle="Attendance Date (Today Only)"
                           className="att-date-input"
                           title="Attendance can only be marked for today"
                         />
@@ -1397,19 +1406,33 @@ const AttendancePage = () => {
                     </div>
                     <div className="att-form-group">
                       <label className="att-form-label">From Date</label>
-                      <input
-                        type="date"
+                      <DatePickerField
                         value={reportFromDate}
-                        onChange={(e) => setReportFromDate(e.target.value)}
+                        maxDate={todayStr}
+                        onChange={(val) => {
+                          setReportFromDate(val);
+                          if (reportToDate && val > reportToDate) {
+                            setReportToDate(val);
+                          }
+                          setMessage({ type: '', text: '' });
+                        }}
+                        labelTitle="Select From Date"
+                        placeholder="From date"
                         className="att-form-date"
                       />
                     </div>
                     <div className="att-form-group">
                       <label className="att-form-label">To Date</label>
-                      <input
-                        type="date"
+                      <DatePickerField
                         value={reportToDate}
-                        onChange={(e) => setReportToDate(e.target.value)}
+                        minDate={reportFromDate || undefined}
+                        maxDate={todayStr}
+                        onChange={(val) => {
+                          setReportToDate(val);
+                          setMessage({ type: '', text: '' });
+                        }}
+                        labelTitle="Select To Date"
+                        placeholder="To date"
                         className="att-form-date"
                       />
                     </div>
@@ -1436,12 +1459,13 @@ const AttendancePage = () => {
                     <div className="att-edit-row">
                       <div className="att-edit-group">
                         <label className="att-edit-label">Date</label>
-                        <input
-                          type="date"
+                        <DatePickerField
                           value={editDate}
-                          min={reportFromDate}
-                          max={reportToDate}
-                          onChange={(e) => setEditDate(e.target.value)}
+                          minDate={reportFromDate || undefined}
+                          maxDate={reportToDate && reportToDate <= todayStr ? reportToDate : todayStr}
+                          onChange={setEditDate}
+                          labelTitle="Select Date to Edit"
+                          placeholder="Select date"
                           className="att-edit-input"
                         />
                       </div>
