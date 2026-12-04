@@ -9,16 +9,11 @@ const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
   .att-root * { box-sizing: border-box; }
-  .att-root { font-family: 'Outfit', sans-serif; }
-
-  /* animated gradient background */
   .att-root {
-    min-height: 100vh;
-    background: #f0f4ff;
-    background-image:
-      radial-gradient(ellipse at 10% 20%, rgba(99,102,241,0.08) 0%, transparent 50%),
-      radial-gradient(ellipse at 90% 80%, rgba(16,185,129,0.07) 0%, transparent 50%);
-    padding: 2rem;
+    font-family: 'Outfit', sans-serif;
+    min-height: auto;
+    background: transparent;
+    padding: 0;
   }
 
   /* ── card shell ── */
@@ -49,6 +44,8 @@ const styles = `
     align-items: center;
     justify-content: space-between;
     margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
   }
   .att-header-title {
     color: #ffffff;
@@ -76,6 +73,7 @@ const styles = `
     display: flex;
     align-items: center;
     gap: 0.4rem;
+    white-space: nowrap;
   }
 
   /* ── tabs ── */
@@ -84,7 +82,10 @@ const styles = `
     gap: 0.25rem;
     position: relative;
     z-index: 1;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
+  .att-tabs::-webkit-scrollbar { display: none; }
   .att-tab {
     display: flex;
     align-items: center;
@@ -97,12 +98,12 @@ const styles = `
     cursor: pointer;
     border-radius: 12px 12px 0 0;
     transition: all 0.2s;
-    color: rgba(255,255,255,0.55);
+    color: rgba(255,255,255,0.65);
     background: transparent;
   }
-  .att-tab:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.06); }
+  .att-tab:hover { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.06); }
   .att-tab.active {
-    background: #f0f4ff;
+    background: #ffffff;
     color: #4338ca;
     font-weight: 600;
   }
@@ -172,11 +173,13 @@ const styles = `
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
   }
   .att-section-title .dot {
     width: 8px; height: 8px;
     border-radius: 50%;
     background: linear-gradient(135deg, #6366f1, #3b82f6);
+    flex-shrink: 0;
   }
   .att-controls { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
 
@@ -188,6 +191,7 @@ const styles = `
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.85rem;
     color: #374151;
+    background: #fff;
     outline: none;
     transition: border-color 0.2s;
   }
@@ -248,6 +252,7 @@ const styles = `
     border: 1.5px solid #e5e7eb;
     border-radius: 16px;
     overflow: hidden;
+    overflow-x: auto;
     box-shadow: 0 2px 15px rgba(0,0,0,0.04);
   }
   .att-table { width: 100%; border-collapse: collapse; }
@@ -260,6 +265,7 @@ const styles = `
     color: #6366f1;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    white-space: nowrap;
   }
   .att-table th.center { text-align: center; }
   .att-table tbody tr { border-top: 1px solid #f1f5f9; transition: background 0.15s; }
@@ -269,14 +275,13 @@ const styles = `
   .att-enroll {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.8rem;
-    color: #6b7280;
+    color: #4b5563;
     background: #f3f4f6;
     padding: 0.25rem 0.6rem;
     border-radius: 6px;
     display: inline-block;
   }
-  .att-student-name { font-weight: 600; color: #1e1b4b; }
-  .att-student-sub { font-size: 0.75rem; color: #9ca3af; margin-top: 1px; }
+  .att-student-name { font-weight: 600; color: #1e1b4b; word-break: break-word; }
 
   /* ── attendance % badge ── */
   .att-pct-wrap { display: flex; align-items: center; gap: 0.6rem; }
@@ -318,21 +323,9 @@ const styles = `
   .att-status-btn.absent-inactive:hover { background: #fee2e2; }
   .att-status-btn.absent-active { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(220,38,38,0.3); }
 
-  /* ── report status badge ── */
-  .att-report-badge {
-    display: inline-flex; align-items: center; gap: 0.35rem;
-    padding: 0.3rem 0.9rem;
-    border-radius: 50px;
-    font-size: 0.82rem;
-    font-weight: 600;
-  }
-  .badge-present { background: #dcfce7; color: #166534; }
-  .badge-absent  { background: #fee2e2; color: #991b1b; }
-  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-
   /* ── summary bar ── */
   .att-summary {
-    display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+    display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap;
   }
   .att-stat-pill {
     display: flex; align-items: center; gap: 0.5rem;
@@ -379,9 +372,12 @@ const styles = `
     padding: 1.25rem;
     margin-bottom: 1.5rem;
   }
-  .att-form-group { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; min-width: 180px; }
+  .att-form-group { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; min-width: 170px; }
   .att-form-label { font-size: 0.78rem; font-weight: 600; color: #6366f1; letter-spacing: 0.05em; text-transform: uppercase; }
   .att-form-select, .att-form-date {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     border: 2px solid #e5e7eb;
     border-radius: 10px;
     padding: 0.55rem 0.9rem;
@@ -397,9 +393,9 @@ const styles = `
   /* ── empty state ── */
   .att-empty {
     text-align: center; padding: 3rem 1rem;
-    color: #9ca3af; font-size: 0.9rem;
+    color: #6b7280; font-size: 0.9rem;
   }
-  .att-empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.4; }
+  .att-empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.65; }
 
   /* ── save row ── */
   .att-save-row { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
@@ -409,7 +405,8 @@ const styles = `
     display: flex; align-items: flex-start; gap: 0.75rem;
     background: #fffbeb; border: 1.5px solid #fcd34d;
     border-radius: 14px; padding: 1rem 1.25rem;
-    margin-bottom: 1.25rem; animation: slideIn 0.3s ease;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem; animation: slideIn 0.3s ease;
   }
   .att-already-banner-icon { font-size: 1.4rem; line-height: 1; flex-shrink: 0; }
   .att-already-banner-title { font-weight: 700; color: #92400e; font-size: 0.9rem; margin-bottom: 0.2rem; }
@@ -457,8 +454,8 @@ const styles = `
   .att-edit-btn-cancel:hover { background: #e5e7eb; }
   .att-edit-btn-icon {
     background: none; border: none; cursor: pointer;
-    color: #9ca3af; padding: 0.25rem; border-radius: 6px;
-    transition: all 0.15s; display: flex; align-items: center;
+    color: #9ca3af; padding: 0.35rem; border-radius: 6px;
+    transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center;
   }
   .att-edit-btn-icon:hover { background: #eef2ff; color: #4338ca; }
 
@@ -466,7 +463,7 @@ const styles = `
   .att-report-info {
     display: flex; align-items: center; gap: 0.5rem;
     background: #eef2ff; border: 1.5px solid #c7d2fe;
-    border-radius: 10px; padding: 0.6rem 1rem;
+    border-radius: 10px; padding: 0.65rem 1rem;
     font-size: 0.82rem; font-weight: 600; color: #4338ca;
     margin-bottom: 1.25rem;
   }
@@ -494,45 +491,115 @@ const styles = `
   }
   .att-btn-excel:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(22,163,74,0.38); }
 
+  /* ── mobile card view (<= 640px) ── */
+  .att-mobile-list { display: none; flex-direction: column; gap: 0.75rem; }
+  .att-mobile-card {
+    background: #ffffff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .att-mobile-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .att-mobile-id-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.25rem;
+  }
+  .att-mobile-idx {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #6366f1;
+    background: #eef2ff;
+    padding: 0.15rem 0.45rem;
+    border-radius: 5px;
+  }
+  .att-mobile-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+  .att-mobile-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid #f1f5f9;
+  }
+  .att-mobile-actions .att-status-btn {
+    flex: 1;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+  .att-mobile-edit-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 10px;
+    border: 1.5px solid #e0e7ff;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .att-mobile-edit-btn:hover { background: #e0e7ff; }
+
   /* ── Responsive: all breakpoints ─────────────────────── */
 
-  /* 480px and below — iPhone SE, small phones */
+  /* 480px and below — small phones */
   @media (max-width: 480px) {
-    .att-root { padding: 0.75rem; }
+    .att-root { padding: 0; }
 
     .att-card { border-radius: 16px; }
 
-    .att-header { padding: 1.25rem 1rem 0; }
+    .att-header { padding: 1.15rem 1rem 0; }
     .att-header-top { margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
-    .att-header-title { font-size: 1.05rem; gap: 0.4rem; padding-left: 2.75rem; }
-    .att-date-badge { font-size: 0.7rem; padding: 0.3rem 0.65rem; }
+    .att-header-title { font-size: 1.12rem; gap: 0.45rem; }
+    .att-date-badge { font-size: 0.72rem; padding: 0.3rem 0.65rem; }
 
-    .att-tabs { gap: 0.15rem; overflow-x: auto; }
-    .att-tab { padding: 0.6rem 0.85rem; font-size: 0.78rem; gap: 0.3rem; white-space: nowrap; flex-shrink: 0; }
+    .att-tabs { gap: 0.25rem; overflow-x: auto; width: 100%; }
+    .att-tab { padding: 0.62rem 0.75rem; font-size: 0.8rem; gap: 0.35rem; white-space: nowrap; flex: 1; justify-content: center; }
 
-    .att-body { padding: 1rem 0.85rem; }
+    .att-body { padding: 1rem 0.9rem; }
 
     .att-subject-grid { grid-template-columns: 1fr; gap: 0.65rem; margin-bottom: 1.25rem; }
 
     .att-section-head { flex-direction: column; align-items: flex-start; gap: 0.65rem; }
-    .att-controls { width: 100%; }
-    .att-date-input { flex: 1; min-width: 0; font-size: 0.78rem; }
-    .att-btn-ghost { font-size: 0.78rem; padding: 0.4rem 0.75rem; }
+    .att-controls { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    .att-date-input { width: 100%; min-width: 0; font-size: 0.8rem; padding: 0.5rem 0.65rem; }
+    .att-btn-ghost { grid-column: 1 / -1; width: 100%; justify-content: center; font-size: 0.82rem; padding: 0.52rem 0.75rem; }
 
     .att-summary { gap: 0.5rem; }
     .att-stat-pill { font-size: 0.75rem; padding: 0.4rem 0.75rem; }
 
-    .att-table-wrap { border-radius: 12px; overflow-x: auto; }
-    .att-table { min-width: 520px; }
-    .att-table th { padding: 0.7rem 0.85rem; font-size: 0.62rem; }
-    .att-table td { padding: 0.75rem 0.85rem; font-size: 0.8rem; }
+    .att-table-wrap { display: none; }
+    .att-mobile-list { display: flex; }
 
-    .att-status-wrap { gap: 0.3rem; }
-    .att-status-btn { padding: 0.35rem 0.65rem; font-size: 0.75rem; }
+    .att-pct-bar-bg { min-width: 48px; }
 
-    .att-pct-bar-bg { min-width: 40px; }
-
-    .att-btn-primary { font-size: 0.82rem; padding: 0.55rem 1.1rem; }
+    .att-btn-primary { font-size: 0.85rem; padding: 0.65rem 1.1rem; }
     .att-save-row { justify-content: stretch; }
     .att-save-row .att-btn-primary { width: 100%; justify-content: center; }
 
@@ -540,47 +607,49 @@ const styles = `
     .att-already-banner-title { font-size: 0.82rem; }
     .att-already-banner-sub { font-size: 0.75rem; }
 
-    .att-report-form { padding: 0.85rem; gap: 0.75rem; }
+    .att-report-form { padding: 0.9rem; gap: 0.75rem; }
     .att-form-group { min-width: 100%; }
     .att-btn-report { width: 100%; justify-content: center; }
 
     .att-edit-panel { padding: 1rem; }
     .att-edit-row { flex-direction: column; align-items: stretch; gap: 0.65rem; }
+    .att-edit-input, .att-edit-select { width: 100%; }
     .att-edit-btn-save, .att-edit-btn-cancel { width: 100%; justify-content: center; }
 
     .att-download-row { flex-direction: column; }
     .att-btn-pdf, .att-btn-excel { width: 100%; justify-content: center; }
 
-    .att-report-info { font-size: 0.75rem; flex-wrap: wrap; }
+    .att-report-info { font-size: 0.78rem; flex-wrap: wrap; }
 
-    .att-message { font-size: 0.8rem; padding: 0.7rem 1rem; }
+    .att-message { font-size: 0.82rem; padding: 0.75rem 1rem; }
   }
 
-  /* 481px – 640px — iPhone XR, iPhone 12 Pro, Pixel 7, Galaxy S8+ */
+  /* 481px – 640px — larger phones */
   @media (min-width: 481px) and (max-width: 640px) {
-    .att-root { padding: 1rem; }
+    .att-root { padding: 0; }
     .att-header { padding: 1.4rem 1.25rem 0; }
-    .att-header-title { font-size: 1.15rem; }
+    .att-header-title { font-size: 1.2rem; }
     .att-body { padding: 1.25rem 1rem; }
     .att-subject-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
     .att-section-head { flex-wrap: wrap; }
-    .att-controls { flex-wrap: wrap; }
-    .att-date-input { font-size: 0.8rem; }
-    .att-table-wrap { overflow-x: auto; }
-    .att-table { min-width: 540px; }
-    .att-table th { padding: 0.75rem 0.9rem; }
-    .att-table td { padding: 0.8rem 0.9rem; font-size: 0.82rem; }
-    .att-status-btn { padding: 0.35rem 0.7rem; font-size: 0.78rem; }
+    .att-controls { width: 100%; flex-wrap: wrap; }
+    .att-date-input { font-size: 0.8rem; flex: 1 1 130px; min-width: 0; }
+    .att-btn-ghost { flex: 1 1 100%; justify-content: center; }
+    .att-table-wrap { display: none; }
+    .att-mobile-list { display: flex; }
     .att-report-form { padding: 1rem; }
     .att-form-group { min-width: 100%; }
     .att-btn-report { width: 100%; justify-content: center; }
+    .att-edit-row { flex-direction: column; align-items: stretch; }
+    .att-edit-input, .att-edit-select { width: 100%; }
+    .att-edit-btn-save, .att-edit-btn-cancel { width: 100%; justify-content: center; }
   }
 
-  /* 641px – 768px — iPhone 14 Pro Max, Galaxy S20 Ultra, Surface Duo */
+  /* 641px – 768px — tablets portrait */
   @media (min-width: 641px) and (max-width: 768px) {
-    .att-root { padding: 1.25rem; }
+    .att-root { padding: 0; }
     .att-header { padding: 1.5rem 1.5rem 0; }
-    .att-header-title { font-size: 1.2rem; }
+    .att-header-title { font-size: 1.25rem; }
     .att-body { padding: 1.5rem 1.25rem; }
     .att-subject-grid { grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
     .att-controls { flex-wrap: wrap; }
@@ -595,9 +664,9 @@ const styles = `
     .att-edit-row { flex-wrap: wrap; }
   }
 
-  /* 769px – 1024px — iPad Mini, iPad Air, iPad Pro, Surface Pro 7, Galaxy Z Fold 5 */
+  /* 769px – 1024px — tablets landscape */
   @media (min-width: 769px) and (max-width: 1024px) {
-    .att-root { padding: 1.5rem; }
+    .att-root { padding: 0; }
     .att-card { max-width: 100%; }
     .att-header { padding: 1.75rem 1.75rem 0; }
     .att-body { padding: 1.75rem 1.75rem; }
@@ -609,9 +678,9 @@ const styles = `
     .att-edit-row { flex-wrap: wrap; }
   }
 
-  /* 1025px – 1280px — Nest Hub, Asus Zenbook Fold, Samsung A51/71 landscape */
+  /* 1025px – 1280px — laptops */
   @media (min-width: 1025px) and (max-width: 1280px) {
-    .att-root { padding: 1.75rem; }
+    .att-root { padding: 0; }
     .att-body { padding: 2rem 2rem; }
     .att-subject-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
     .att-table td { font-size: 0.86rem; }
@@ -697,7 +766,7 @@ const AttendancePage = () => {
         sessionStorage.removeItem('userRole');
         navigate('/');
       }
-    } catch (err) {
+    } catch {
       sessionStorage.removeItem('authToken');
       sessionStorage.removeItem('userRole');
       navigate('/');
@@ -713,9 +782,9 @@ const AttendancePage = () => {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.data.success) {
-          setSubjects(res.data.data);
+          setSubjects(Array.isArray(res.data.data) ? res.data.data : []);
         } else {
-          setMessage({ type: 'error', text: 'Failed to load subjects' });
+          setMessage({ type: 'error', text: res.data.message || 'Failed to load subjects' });
         }
       } catch (err) {
         setMessage({ type: 'error', text: err.response?.data?.message || 'Server error' });
@@ -738,13 +807,13 @@ const AttendancePage = () => {
           params: { division: attendanceDivision }
         });
         if (res.data.success) {
-          const studentsData = res.data.data;
+          const studentsData = Array.isArray(res.data.data) ? res.data.data : [];
           setStudents(studentsData);
           const initialStatus = {};
           studentsData.forEach(s => { initialStatus[s._id] = 'absent'; });
           setAttendanceStatus(initialStatus);
         } else {
-          setMessage({ type: 'error', text: res.data.message });
+          setMessage({ type: 'error', text: res.data.message || 'Failed to load students' });
         }
       } catch (err) {
         setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to load students' });
@@ -766,14 +835,12 @@ const AttendancePage = () => {
           `https://cms-backend-wl7u.onrender.com/api/professor/attendance/subject/${selectedSubject._id}/percentage`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        if (res.data.success) {
-          // Expected: res.data.data = [{ studentId, percentage }]
+        if (res.data.success && Array.isArray(res.data.data)) {
           const map = {};
           res.data.data.forEach(item => { map[item.studentId] = item.percentage; });
           setAttendancePct(map);
         }
       } catch (err) {
-        // Silently fail — percentage is a nice-to-have enhancement
         console.error('Could not fetch attendance percentages:', err);
       } finally {
         setLoadingPct(false);
@@ -792,10 +859,12 @@ const AttendancePage = () => {
       setMessage({ type: 'error', text: '"From" date cannot be after "To" date' });
       return;
     }
+    setMessage({ type: '', text: '' });
     setLoadingReport(true);
     setReportFetched(false);
     setReportStudents([]);
     setReportTotalSessions(0);
+    setEditingRow(null);
     try {
       const token = sessionStorage.getItem('authToken');
       const res = await axios.get(
@@ -803,11 +872,11 @@ const AttendancePage = () => {
         { headers: { Authorization: `Bearer ${token}` }, params: { fromDate: reportFromDate, toDate: reportToDate, division: reportDivision } }
       );
       if (res.data.success) {
-        setReportStudents(res.data.data);
-        setReportTotalSessions(res.data.totalSessions);
+        setReportStudents(Array.isArray(res.data.data) ? res.data.data : []);
+        setReportTotalSessions(res.data.totalSessions || 0);
         setReportFetched(true);
       } else {
-        setMessage({ type: 'error', text: res.data.message });
+        setMessage({ type: 'error', text: res.data.message || 'Failed to load report' });
       }
     } catch (err) {
       setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to load report' });
@@ -827,7 +896,7 @@ const AttendancePage = () => {
   };
 
   const submitEdit = async () => {
-    if (!editingRow || !editDate || !editStatus) return;
+    if (!editingRow || !editDate || !editStatus || !selectedSubject?._id) return;
     setEditSaving(true);
     try {
       const token = sessionStorage.getItem('authToken');
@@ -840,10 +909,9 @@ const AttendancePage = () => {
       if (res.data.success) {
         setMessage({ type: 'success', text: `Attendance updated for ${editingRow.name} on ${editDate}` });
         setEditingRow(null);
-        // Refresh report
         fetchAttendanceReport();
       } else {
-        setMessage({ type: 'error', text: res.data.message });
+        setMessage({ type: 'error', text: res.data.message || 'Failed to update attendance' });
       }
     } catch (err) {
       setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to update attendance' });
@@ -883,7 +951,7 @@ const AttendancePage = () => {
       if (res.data.success) {
         setMessage({ type: 'success', text: 'Attendance saved successfully!' });
       } else {
-        setMessage({ type: 'error', text: res.data.message });
+        setMessage({ type: 'error', text: res.data.message || 'Failed to save attendance' });
       }
     } catch (err) {
       if (err.response?.data?.alreadyMarked) {
@@ -956,10 +1024,22 @@ const AttendancePage = () => {
     </body></html>`;
 
     const win = window.open('', '_blank', 'width=950,height=720');
-    win.document.write(html);
-    win.document.close();
-    win.focus();
-    setTimeout(() => { win.print(); }, 400);
+    if (win) {
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { win.print(); }, 400);
+      return;
+    }
+
+    // Fallback when mobile browser blocks popups
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Attendance_${subjectName.replace(/\s+/g, '_')}_${reportFromDate}_to_${reportToDate}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   // ── Download Excel (CSV — opens natively in Excel) ──
@@ -974,7 +1054,7 @@ const AttendancePage = () => {
       ['Subject', subjectName, 'Code', subjectCode, 'Semester', semester],
       ['Period', `${reportFromDate} to ${reportToDate}`, 'Total Sessions', reportTotalSessions],
       [],
-      ['#', 'Enrollment No.', 'Student Name', 'Sessions Attended', `Out of`, 'Attendance %'],
+      ['#', 'Enrollment No.', 'Student Name', 'Sessions Attended', 'Out of', 'Attendance %'],
       ...reportStudents.map((s, i) => [
         i + 1,
         s.enrollmentNum,
@@ -1025,13 +1105,15 @@ const AttendancePage = () => {
             {/* ── Tabs ── */}
             <div className="att-tabs">
               <button
-                onClick={() => { setActiveTab('mark'); setMessage(null); }}
+                type="button"
+                onClick={() => { setActiveTab('mark'); setMessage({ type: '', text: '' }); setEditingRow(null); }}
                 className={`att-tab ${activeTab === 'mark' ? 'active' : ''}`}
               >
                 <BookOpen size={16} /> Mark Attendance
               </button>
               <button
-                onClick={() => { setActiveTab('report'); setMessage(null); }}
+                type="button"
+                onClick={() => { setActiveTab('report'); setMessage({ type: '', text: '' }); setAlreadyMarkedBanner(false); }}
                 className={`att-tab ${activeTab === 'report' ? 'active' : ''}`}
               >
                 <BarChart2 size={16} /> Attendance Report
@@ -1047,11 +1129,7 @@ const AttendancePage = () => {
               <>
                 {/* Subject grid */}
                 {loading.subjects ? (
-                  <div className="att-subject-grid">
-                    {[1,2,3].map(i => (
-                      <div key={i} className="att-skeleton" style={{ height: 80 }} />
-                    ))}
-                  </div>
+                  <PageLoader text="Loading subjects..." />
                 ) : subjects.length === 0 ? (
                   <div className="att-empty">
                     <div className="att-empty-icon">📚</div>
@@ -1062,7 +1140,7 @@ const AttendancePage = () => {
                     {subjects.map(sub => (
                       <div
                         key={sub._id}
-                        onClick={() => setSelectedSubject(sub)}
+                        onClick={() => { setSelectedSubject(sub); setAlreadyMarkedBanner(false); }}
                         className={`att-subject-card ${selectedSubject?._id === sub._id ? 'active' : ''}`}
                       >
                         <div className="att-subject-card-inner">
@@ -1083,7 +1161,6 @@ const AttendancePage = () => {
                       <div className="att-section-title">
                         <div className="dot" />
                         {selectedSubject.name}
-                        {loading.students && <span style={{ fontSize:'0.78rem', color:'#9ca3af', fontWeight:400 }}>— loading…</span>}
                       </div>
                       <div className="att-controls">
                         <select
@@ -1117,80 +1194,124 @@ const AttendancePage = () => {
                           className="att-date-input"
                           title="Attendance can only be marked for today"
                         />
-                        <button onClick={markAllPresent} className="att-btn-ghost">
+                        <button type="button" onClick={markAllPresent} className="att-btn-ghost">
                           <CheckCircle size={15} /> Mark All Present
                         </button>
                       </div>
                     </div>
 
-                    {/* Summary pills */}
-                    {students.length > 0 && (
-                      <div className="att-summary">
-                        <div className="att-stat-pill pill-total"><Users size={14} /> {students.length} Students</div>
-                        <div className="att-stat-pill pill-present"><CheckCircle size={14} /> {presentCount} Present</div>
-                        <div className="att-stat-pill pill-absent"><X size={14} /> {absentCount} Absent</div>
-                      </div>
-                    )}
-
-                    {/* Empty state */}
-                    {!loading.students && students.length === 0 && (
+                    {loading.students ? (
+                      <PageLoader text="Loading students..." />
+                    ) : students.length === 0 ? (
                       <div className="att-empty">
                         <div className="att-empty-icon">👥</div>
                         No students enrolled in this subject.
                       </div>
-                    )}
+                    ) : (
+                      <>
+                        {/* Summary pills */}
+                        <div className="att-summary">
+                          <div className="att-stat-pill pill-total"><Users size={14} /> {students.length} Students</div>
+                          <div className="att-stat-pill pill-present"><CheckCircle size={14} /> {presentCount} Present</div>
+                          <div className="att-stat-pill pill-absent"><X size={14} /> {absentCount} Absent</div>
+                        </div>
 
-                    {/* Table */}
-                    {students.length > 0 && (
-                      <div className="att-table-wrap">
-                        <table className="att-table">
-                          <thead>
-                            <tr>
-                              <th>#</th>
-                              <th>Enrollment No.</th>
-                              <th>Student Name</th>
-                              <th>Overall Attendance</th>
-                              <th className="center">Today's Status</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {students.map((student, idx) => (
-                              <tr key={student._id}>
-                                <td style={{ color:'#c7d2fe', fontFamily:"'JetBrains Mono',monospace", fontSize:'0.78rem' }}>
-                                  {String(idx + 1).padStart(2, '0')}
-                                </td>
-                                <td><span className="att-enroll">{student.enrollmentNum}</span></td>
-                                <td>
+                        {/* Mobile Card List (<= 640px) */}
+                        <div className="att-mobile-list">
+                          {students.map((student, idx) => (
+                            <div key={student._id} className="att-mobile-card">
+                              <div className="att-mobile-top">
+                                <div style={{ minWidth: 0, flex: 1 }}>
+                                  <div className="att-mobile-id-row">
+                                    <span className="att-mobile-idx">#{String(idx + 1).padStart(2, '0')}</span>
+                                    <span className="att-enroll">{student.enrollmentNum}</span>
+                                  </div>
                                   <div className="att-student-name">{student.name}</div>
-                                </td>
-                                <td style={{ minWidth: 160 }}>
+                                </div>
+                              </div>
+                              <div className="att-mobile-meta">
+                                <span>Overall</span>
+                                <div style={{ flex: 1, maxWidth: '65%' }}>
                                   {loadingPct ? (
-                                    <div className="att-skeleton" style={{ height: 18, width: 120 }} />
+                                    <div className="att-skeleton" style={{ height: 18, width: '100%' }} />
                                   ) : (
                                     <AttendancePct pct={attendancePct[student._id] ?? null} />
                                   )}
-                                </td>
-                                <td className="center">
-                                  <div className="att-status-wrap">
-                                    <button
-                                      onClick={() => handleStatusChange(student._id, 'present')}
-                                      className={`att-status-btn ${attendanceStatus[student._id] === 'present' ? 'present-active' : 'present-inactive'}`}
-                                    >
-                                      ✓ Present
-                                    </button>
-                                    <button
-                                      onClick={() => handleStatusChange(student._id, 'absent')}
-                                      className={`att-status-btn ${attendanceStatus[student._id] === 'absent' ? 'absent-active' : 'absent-inactive'}`}
-                                    >
-                                      ✕ Absent
-                                    </button>
-                                  </div>
-                                </td>
+                                </div>
+                              </div>
+                              <div className="att-mobile-actions">
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(student._id, 'present')}
+                                  className={`att-status-btn ${attendanceStatus[student._id] === 'present' ? 'present-active' : 'present-inactive'}`}
+                                >
+                                  ✓ Present
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(student._id, 'absent')}
+                                  className={`att-status-btn ${attendanceStatus[student._id] === 'absent' ? 'absent-active' : 'absent-inactive'}`}
+                                >
+                                  ✕ Absent
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Desktop / Tablet Table (> 640px) */}
+                        <div className="att-table-wrap">
+                          <table className="att-table">
+                            <thead>
+                              <tr>
+                                <th>#</th>
+                                <th>Enrollment No.</th>
+                                <th>Student Name</th>
+                                <th>Overall Attendance</th>
+                                <th className="center">Today's Status</th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                            </thead>
+                            <tbody>
+                              {students.map((student, idx) => (
+                                <tr key={student._id}>
+                                  <td style={{ color:'#c7d2fe', fontFamily:"'JetBrains Mono',monospace", fontSize:'0.78rem' }}>
+                                    {String(idx + 1).padStart(2, '0')}
+                                  </td>
+                                  <td><span className="att-enroll">{student.enrollmentNum}</span></td>
+                                  <td>
+                                    <div className="att-student-name">{student.name}</div>
+                                  </td>
+                                  <td style={{ minWidth: 160 }}>
+                                    {loadingPct ? (
+                                      <div className="att-skeleton" style={{ height: 18, width: 120 }} />
+                                    ) : (
+                                      <AttendancePct pct={attendancePct[student._id] ?? null} />
+                                    )}
+                                  </td>
+                                  <td className="center">
+                                    <div className="att-status-wrap">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleStatusChange(student._id, 'present')}
+                                        className={`att-status-btn ${attendanceStatus[student._id] === 'present' ? 'present-active' : 'present-inactive'}`}
+                                      >
+                                        ✓ Present
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleStatusChange(student._id, 'absent')}
+                                        className={`att-status-btn ${attendanceStatus[student._id] === 'absent' ? 'absent-active' : 'absent-inactive'}`}
+                                      >
+                                        ✕ Absent
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
                     )}
 
                     {/* Already marked banner */}
@@ -1209,6 +1330,7 @@ const AttendancePage = () => {
 
                     <div className="att-save-row">
                       <button
+                        type="button"
                         onClick={submitAttendance}
                         disabled={saving || loading.students || students.length === 0}
                         className="att-btn-primary"
@@ -1226,72 +1348,84 @@ const AttendancePage = () => {
             {activeTab === 'report' && (
               <div>
                 <div className="att-section-head" style={{ marginBottom:'1.25rem' }}>
-                  <div className="att-section-title"><div className="dot" />Attendance Report <span style={{fontSize:'0.78rem',color:'#9ca3af',fontWeight:400}}>— date range</span></div>
+                  <div className="att-section-title">
+                    <div className="dot" />Attendance Report
+                    <span style={{ fontSize:'0.78rem', color:'#9ca3af', fontWeight:400 }}>— date range</span>
+                  </div>
                 </div>
 
-                <div className="att-report-form">
-                  <div className="att-form-group">
-                    <label className="att-form-label">Subject</label>
-                    <select
-                      value={selectedSubject?._id || ''}
-                      onChange={(e) => {
-                        const sub = subjects.find(s => s._id === e.target.value);
-                        setSelectedSubject(sub);
-                        setReportStudents([]);
-                        setReportFetched(false);
-                      }}
-                      className="att-form-select"
+                {loading.subjects ? (
+                  <PageLoader text="Loading subjects..." />
+                ) : (
+                  <div className="att-report-form">
+                    <div className="att-form-group">
+                      <label className="att-form-label">Subject</label>
+                      <select
+                        value={selectedSubject?._id || ''}
+                        onChange={(e) => {
+                          const sub = subjects.find(s => s._id === e.target.value) || null;
+                          setSelectedSubject(sub);
+                          setReportStudents([]);
+                          setReportFetched(false);
+                          setEditingRow(null);
+                        }}
+                        className="att-form-select"
+                      >
+                        <option value="">Select Subject</option>
+                        {subjects.map(sub => (
+                          <option key={sub._id} value={sub._id}>{sub.name} ({sub.code})</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="att-form-group">
+                      <label className="att-form-label">Division</label>
+                      <select
+                        value={reportDivision}
+                        onChange={(e) => {
+                          setReportDivision(e.target.value);
+                          setReportStudents([]);
+                          setReportFetched(false);
+                          setEditingRow(null);
+                        }}
+                        className="att-form-select"
+                      >
+                        <option value="All">All Divisions</option>
+                        <option value="A">Div A</option>
+                        <option value="B">Div B</option>
+                        <option value="C">Div C</option>
+                      </select>
+                    </div>
+                    <div className="att-form-group">
+                      <label className="att-form-label">From Date</label>
+                      <input
+                        type="date"
+                        value={reportFromDate}
+                        onChange={(e) => setReportFromDate(e.target.value)}
+                        className="att-form-date"
+                      />
+                    </div>
+                    <div className="att-form-group">
+                      <label className="att-form-label">To Date</label>
+                      <input
+                        type="date"
+                        value={reportToDate}
+                        onChange={(e) => setReportToDate(e.target.value)}
+                        className="att-form-date"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={fetchAttendanceReport}
+                      disabled={!selectedSubject || loadingReport}
+                      className="att-btn-report"
                     >
-                      <option value="">Select Subject</option>
-                      {subjects.map(sub => (
-                        <option key={sub._id} value={sub._id}>{sub.name} ({sub.code})</option>
-                      ))}
-                    </select>
+                      <TrendingUp size={15} />
+                      {loadingReport ? 'Loading…' : 'View Report'}
+                    </button>
                   </div>
-                  <div className="att-form-group">
-                    <label className="att-form-label">Division</label>
-                    <select
-                      value={reportDivision}
-                      onChange={(e) => {
-                        setReportDivision(e.target.value);
-                        setReportStudents([]);
-                        setReportFetched(false);
-                      }}
-                      className="att-form-select"
-                    >
-                      <option value="All">All Divisions</option>
-                      <option value="A">Div A</option>
-                      <option value="B">Div B</option>
-                      <option value="C">Div C</option>
-                    </select>
-                  </div>
-                  <div className="att-form-group">
-                    <label className="att-form-label">From Date</label>
-                    <input
-                      type="date"
-                      value={reportFromDate}
-                      onChange={(e) => setReportFromDate(e.target.value)}
-                      className="att-form-date"
-                    />
-                  </div>
-                  <div className="att-form-group">
-                    <label className="att-form-label">To Date</label>
-                    <input
-                      type="date"
-                      value={reportToDate}
-                      onChange={(e) => setReportToDate(e.target.value)}
-                      className="att-form-date"
-                    />
-                  </div>
-                  <button
-                    onClick={fetchAttendanceReport}
-                    disabled={!selectedSubject || loadingReport}
-                    className="att-btn-report"
-                  >
-                    <TrendingUp size={15} />
-                    {loadingReport ? 'Loading…' : 'View Report'}
-                  </button>
-                </div>
+                )}
+
+                {loadingReport && <PageLoader text="Loading attendance report..." />}
 
                 {/* Edit panel */}
                 {editingRow && (
@@ -1318,76 +1452,116 @@ const AttendancePage = () => {
                           <option value="absent">Absent</option>
                         </select>
                       </div>
-                      <button onClick={submitEdit} disabled={editSaving || !editDate} className="att-edit-btn-save">
+                      <button type="button" onClick={submitEdit} disabled={editSaving || !editDate} className="att-edit-btn-save">
                         <Save size={14} /> {editSaving ? 'Saving…' : 'Save'}
                       </button>
-                      <button onClick={() => setEditingRow(null)} className="att-edit-btn-cancel">Cancel</button>
+                      <button type="button" onClick={() => setEditingRow(null)} className="att-edit-btn-cancel">Cancel</button>
                     </div>
                   </div>
                 )}
 
                 {/* Sessions info pill */}
-                {reportFetched && reportTotalSessions > 0 && (
+                {!loadingReport && reportFetched && reportTotalSessions > 0 && (
                   <div className="att-report-info">
                     <Calendar size={15} />
                     {reportTotalSessions} session{reportTotalSessions !== 1 ? 's' : ''} held between {reportFromDate} → {reportToDate}
                   </div>
                 )}
 
-                {reportStudents.length > 0 && (
+                {!loadingReport && reportStudents.length > 0 && (
                   <>
                     <div className="att-download-row">
-                      <button onClick={downloadPDF} className="att-btn-pdf">
+                      <button type="button" onClick={downloadPDF} className="att-btn-pdf">
                         <FileDown size={14} /> Download PDF
                       </button>
-                      <button onClick={downloadExcel} className="att-btn-excel">
+                      <button type="button" onClick={downloadExcel} className="att-btn-excel">
                         <FileSpreadsheet size={14} /> Download Excel
                       </button>
                     </div>
-                  <div className="att-table-wrap">
-                    <table className="att-table">
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>Enrollment No.</th>
-                          <th>Student Name</th>
-                          <th>Sessions Attended</th>
-                          <th>Attendance %</th>
-                          <th className="center">Edit</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {reportStudents.map((student, idx) => (
-                          <tr key={student._id}>
-                            <td style={{ color:'#c7d2fe', fontFamily:"'JetBrains Mono',monospace", fontSize:'0.78rem' }}>
-                              {String(idx + 1).padStart(2, '0')}
-                            </td>
-                            <td><span className="att-enroll">{student.enrollmentNum}</span></td>
-                            <td><div className="att-student-name">{student.name}</div></td>
-                            <td style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:'0.85rem' }}>
+
+                    {/* Mobile Card List (<= 640px) */}
+                    <div className="att-mobile-list">
+                      {reportStudents.map((student, idx) => (
+                        <div key={student._id} className="att-mobile-card">
+                          <div className="att-mobile-top">
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <div className="att-mobile-id-row">
+                                <span className="att-mobile-idx">#{String(idx + 1).padStart(2, '0')}</span>
+                                <span className="att-enroll">{student.enrollmentNum}</span>
+                              </div>
+                              <div className="att-student-name">{student.name}</div>
+                            </div>
+                            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.8rem', fontWeight: 600, color: '#4338ca', background: '#eef2ff', padding: '0.25rem 0.6rem', borderRadius: '8px', flexShrink: 0 }}>
                               {student.presentCount} / {reportTotalSessions}
-                            </td>
-                            <td style={{ minWidth: 150 }}>
+                            </span>
+                          </div>
+                          <div className="att-mobile-meta">
+                            <span>Attendance</span>
+                            <div style={{ flex: 1, maxWidth: '65%' }}>
                               <AttendancePct pct={student.percentage} />
-                            </td>
-                            <td className="center">
-                              <button
-                                className="att-edit-btn-icon"
-                                title="Edit attendance for a specific date"
-                                onClick={() => {
-                                  setEditingRow({ studentId: student._id, name: student.name });
-                                  setEditDate(reportToDate);
-                                  setEditStatus('present');
-                                }}
-                              >
-                                <Pencil size={15} />
-                              </button>
-                            </td>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="att-mobile-edit-btn"
+                            onClick={() => {
+                              setEditingRow({ studentId: student._id, name: student.name });
+                              setEditDate(reportToDate);
+                              setEditStatus('present');
+                            }}
+                          >
+                            <Pencil size={14} /> Edit Attendance
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop / Tablet Table (> 640px) */}
+                    <div className="att-table-wrap">
+                      <table className="att-table">
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>Enrollment No.</th>
+                            <th>Student Name</th>
+                            <th>Sessions Attended</th>
+                            <th>Attendance %</th>
+                            <th className="center">Edit</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody>
+                          {reportStudents.map((student, idx) => (
+                            <tr key={student._id}>
+                              <td style={{ color:'#c7d2fe', fontFamily:"'JetBrains Mono',monospace", fontSize:'0.78rem' }}>
+                                {String(idx + 1).padStart(2, '0')}
+                              </td>
+                              <td><span className="att-enroll">{student.enrollmentNum}</span></td>
+                              <td><div className="att-student-name">{student.name}</div></td>
+                              <td style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:'0.85rem' }}>
+                                {student.presentCount} / {reportTotalSessions}
+                              </td>
+                              <td style={{ minWidth: 150 }}>
+                                <AttendancePct pct={student.percentage} />
+                              </td>
+                              <td className="center">
+                                <button
+                                  type="button"
+                                  className="att-edit-btn-icon"
+                                  title="Edit attendance for a specific date"
+                                  onClick={() => {
+                                    setEditingRow({ studentId: student._id, name: student.name });
+                                    setEditDate(reportToDate);
+                                    setEditStatus('present');
+                                  }}
+                                >
+                                  <Pencil size={15} />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </>
                 )}
 
@@ -1401,7 +1575,7 @@ const AttendancePage = () => {
             )}
 
             {/* Global message */}
-            {message.text && (
+            {message?.text && (
               <div className={`att-message ${
                 message.type === 'success' ? 'msg-success' :
                 message.type === 'info'    ? 'msg-info'    : 'msg-error'
