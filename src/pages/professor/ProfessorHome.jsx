@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import {
+  ClipboardList, BookOpen, FileText, ArrowUpRight,
+  KeyRound, LogOut
+} from 'lucide-react';
 import PageLoader from '../../components/PageLoader';
 
 /* ─── Styles ───────────────────────────────────────────── */
@@ -12,21 +16,14 @@ const styles = `
 
   /* ── loading / error ── */
   .ph-center { display:flex; align-items:center; justify-content:center; min-height:60vh; flex-direction:column; gap:1rem; }
-  .ph-spinner {
-    width:48px; height:48px; border-radius:50%;
-    border:3px solid #e5e7eb; border-top-color:#6366f1;
-    animation:ph-spin 0.8s linear infinite;
-  }
-  @keyframes ph-spin { to { transform:rotate(360deg); } }
-  .ph-load-text { color:#9ca3af; font-size:0.9rem; font-weight:500; }
 
   /* ── hero banner ── */
   .ph-hero {
     position: relative; overflow: hidden;
-    border-radius: 24px; margin-bottom: 2rem;
+    border-radius: 24px; margin-bottom: 1.75rem;
     background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 45%, #1e3a5f 100%);
     box-shadow: 0 8px 40px rgba(15,23,42,0.2);
-    padding: 2.5rem 2.5rem 2rem;
+    padding: 2.25rem 2.5rem 2rem;
   }
   .ph-hero::before {
     content: '';
@@ -42,9 +39,9 @@ const styles = `
   }
   .ph-hero-inner { position:relative; z-index:1; }
 
-  .ph-hero-top { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1.5rem; margin-bottom:2rem; }
+  .ph-hero-top { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1.5rem; margin-bottom:1.75rem; }
 
-  .ph-avatar-row { display:flex; align-items:center; gap:1.5rem; }
+  .ph-avatar-row { display:flex; align-items:center; gap:1.25rem; min-width:0; }
   .ph-avatar {
     width:72px; height:72px; border-radius:20px;
     background: linear-gradient(135deg, #6366f1, #0ea5e9);
@@ -53,51 +50,71 @@ const styles = `
     font-size:2rem; color:#fff; flex-shrink:0;
     box-shadow:0 6px 24px rgba(99,102,241,0.4);
   }
-  .ph-hero-name { font-family:'DM Serif Display', serif; font-size:1.85rem; color:#fff; letter-spacing:-0.02em; line-height:1; margin-bottom:0.3rem; }
-  .ph-hero-email { color:rgba(148,163,184,0.85); font-size:0.85rem; margin-bottom:0.6rem; }
+  .ph-hero-identity { min-width:0; }
+  .ph-hero-name { font-family:'DM Serif Display', serif; font-size:1.85rem; color:#fff; letter-spacing:-0.02em; line-height:1.1; margin-bottom:0.3rem; word-break:break-word; }
+  .ph-hero-email { color:rgba(148,163,184,0.9); font-size:0.85rem; margin-bottom:0.6rem; word-break:break-all; }
   .ph-status-pill {
     display:inline-flex; align-items:center; gap:0.35rem;
-    background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.3);
-    color:#4ade80; font-size:0.72rem; font-weight:600;
-    padding:0.2rem 0.7rem; border-radius:50px;
+    font-size:0.72rem; font-weight:600;
+    padding:0.22rem 0.72rem; border-radius:50px;
   }
-  .ph-status-dot { width:6px; height:6px; border-radius:50%; background:#4ade80; }
+  .ph-status-pill.active {
+    background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.3); color:#4ade80;
+  }
+  .ph-status-pill.inactive {
+    background:rgba(148,163,184,0.16); border:1px solid rgba(148,163,184,0.32); color:#cbd5e1;
+  }
+  .ph-status-dot { width:6px; height:6px; border-radius:50%; }
+  .ph-status-dot.active { background:#4ade80; }
+  .ph-status-dot.inactive { background:#94a3b8; }
 
-  .ph-hero-actions { display:flex; gap:0.65rem; align-items:flex-start; flex-wrap:wrap; }
+  .ph-hero-actions { display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap; }
   .ph-btn-outline {
     display:flex; align-items:center; gap:0.4rem;
-    padding:0.5rem 1.1rem; border-radius:10px;
+    padding:0.55rem 1.05rem; border-radius:10px;
     border:1.5px solid rgba(255,255,255,0.2);
     background:rgba(255,255,255,0.06);
-    color:rgba(255,255,255,0.85);
+    color:rgba(255,255,255,0.9);
     font-size:0.82rem; font-weight:600;
     cursor:pointer; transition:all 0.2s;
-    font-family:'Outfit', sans-serif;
+    font-family:'Outfit', sans-serif; white-space:nowrap;
   }
-  .ph-btn-outline:hover { background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.35); }
+  .ph-btn-outline:hover { background:rgba(255,255,255,0.13); border-color:rgba(255,255,255,0.35); }
   .ph-btn-danger {
     display:flex; align-items:center; gap:0.4rem;
-    padding:0.5rem 1.1rem; border-radius:10px;
+    padding:0.55rem 1.05rem; border-radius:10px;
     border:1.5px solid rgba(239,68,68,0.4);
-    background:rgba(239,68,68,0.1);
-    color:#f87171;
+    background:rgba(239,68,68,0.12);
+    color:#fca5a5;
     font-size:0.82rem; font-weight:600;
     cursor:pointer; transition:all 0.2s;
-    font-family:'Outfit', sans-serif;
+    font-family:'Outfit', sans-serif; white-space:nowrap;
   }
-  .ph-btn-danger:hover { background:rgba(239,68,68,0.2); }
+  .ph-btn-danger:hover { background:rgba(239,68,68,0.22); }
 
-  .ph-hero-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
-  .ph-hero-stat { padding:0 1.5rem 0 0; }
-  .ph-hero-stat + .ph-hero-stat { padding-left:1.5rem; border-left:1px solid rgba(255,255,255,0.1); }
-  .ph-hero-stat-label { font-size:0.72rem; color:rgba(148,163,184,0.75); font-weight:500; margin-bottom:0.25rem; text-transform:uppercase; letter-spacing:0.05em; }
-  .ph-hero-stat-value { font-size:0.95rem; font-weight:700; color:#fff; }
+  /* ── hero stats (uniform padding & crisp alignment) ── */
+  .ph-hero-stats {
+    display:grid; grid-template-columns:repeat(4,1fr);
+    gap:0.75rem; padding-top:1.25rem; border-top:1px solid rgba(255,255,255,0.1);
+  }
+  .ph-hero-stat {
+    display:flex; flex-direction:column; justify-content:center;
+    padding:0.75rem 1rem; border-radius:12px;
+    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);
+    min-width:0;
+  }
+  .ph-hero-stat-label { font-size:0.68rem; color:rgba(148,163,184,0.8); font-weight:600; margin-bottom:0.3rem; text-transform:uppercase; letter-spacing:0.06em; line-height:1.2; }
+  .ph-hero-stat-value { font-size:0.95rem; font-weight:700; color:#fff; line-height:1.3; word-break:break-word; }
 
   /* ── tabs ── */
-  .ph-tabs { display:flex; gap:0.25rem; margin-bottom:1.75rem; border-bottom:1.5px solid #e8eaf0; }
+  .ph-tabs {
+    display:flex; gap:0.25rem; margin-bottom:1.5rem; border-bottom:1.5px solid #e2e8f0;
+    scrollbar-width:none; -ms-overflow-style:none;
+  }
+  .ph-tabs::-webkit-scrollbar { display:none; }
   .ph-tab {
     padding:0.65rem 1.25rem; border:none; background:transparent; cursor:pointer;
-    font-size:0.875rem; font-weight:500; color:#6b7280;
+    font-size:0.875rem; font-weight:500; color:#64748b;
     font-family:'Outfit', sans-serif;
     border-bottom:2.5px solid transparent; margin-bottom:-1.5px;
     transition:all 0.2s;
@@ -107,14 +124,14 @@ const styles = `
 
   /* ── section card ── */
   .ph-card {
-    background:#fff; border:1.5px solid #e8eaf0;
-    border-radius:18px; padding:1.5rem 1.75rem;
+    background:#fff; border:1.5px solid #e2e8f0;
+    border-radius:18px; padding:1.4rem 1.6rem;
     box-shadow:0 2px 12px rgba(15,23,42,0.04);
   }
   .ph-card-title {
-    font-size:0.82rem; font-weight:700; color:#6366f1;
+    font-size:0.8rem; font-weight:700; color:#4338ca;
     letter-spacing:0.07em; text-transform:uppercase;
-    margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem;
+    margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;
   }
   .ph-card-title::before {
     content:''; width:3px; height:16px; border-radius:99px;
@@ -126,17 +143,20 @@ const styles = `
 
   /* info row */
   .ph-info-row {
-    display:flex; justify-content:space-between; align-items:center;
-    padding:0.65rem 0; border-bottom:1px solid #f1f5f9;
+    display:flex; justify-content:space-between; align-items:baseline;
+    gap:1rem; padding:0.75rem 0; border-bottom:1px solid #f1f5f9;
   }
-  .ph-info-row:last-child { border-bottom:none; }
-  .ph-info-label { font-size:0.8rem; color:#9ca3af; font-weight:500; }
-  .ph-info-value { font-size:0.875rem; font-weight:600; color:#0f172a; text-align:right; max-width:55%; word-break:break-word; }
+  .ph-info-row:last-child { border-bottom:none; padding-bottom:0.15rem; }
+  .ph-info-label { font-size:0.82rem; color:#64748b; font-weight:500; flex-shrink:0; }
+  .ph-info-value {
+    font-size:0.875rem; font-weight:600; color:#0f172a;
+    text-align:right; flex:1; min-width:0; word-break:break-word; overflow-wrap:break-word; line-height:1.4;
+  }
 
   /* course cards */
   .ph-courses-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:1rem; }
   .ph-course-card {
-    border:1.5px solid #e8eaf0; border-radius:14px; padding:1.1rem 1.25rem;
+    border:1.5px solid #e2e8f0; border-radius:14px; padding:1.1rem 1.25rem;
     transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
     position:relative; overflow:hidden;
   }
@@ -149,71 +169,125 @@ const styles = `
   .ph-course-name { font-weight:700; font-size:0.9rem; color:#0f172a; margin-bottom:0.35rem; }
   .ph-course-code {
     font-family:'JetBrains Mono', monospace;
-    font-size:0.72rem; color:#6b7280;
-    background:#f3f4f6; padding:0.15rem 0.5rem; border-radius:5px;
+    font-size:0.72rem; color:#64748b;
+    background:#f1f5f9; padding:0.15rem 0.5rem; border-radius:5px;
     display:inline-block; margin-bottom:0.4rem;
   }
-  .ph-course-desc { font-size:0.78rem; color:#9ca3af; line-height:1.4; }
+  .ph-course-desc { font-size:0.78rem; color:#64748b; line-height:1.4; }
 
-  /* quick actions */
-  .ph-actions-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; margin-top:2rem; }
-  .ph-action-card {
-    border-radius:20px; padding:1.75rem 1.5rem;
-    cursor:pointer; transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1);
-    position:relative; overflow:hidden;
-    box-shadow:0 4px 20px rgba(0,0,0,0.08);
+  /* quick actions (theme-aligned navy / indigo / white UI) */
+  .ph-actions-section { margin-top:1.75rem; }
+  .ph-actions-heading {
+    font-size:0.75rem; font-weight:700; color:#64748b;
+    letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.85rem;
   }
-  .ph-action-card:hover { transform:translateY(-5px) scale(1.02); box-shadow:0 12px 35px rgba(0,0,0,0.15); }
-  .ph-action-icon { font-size:2.2rem; margin-bottom:0.9rem; line-height:1; }
-  .ph-action-title { font-size:1.1rem; font-weight:700; color:#fff; margin-bottom:0.35rem; }
-  .ph-action-desc { font-size:0.78rem; color:rgba(255,255,255,0.75); }
+  .ph-actions-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+  .ph-action-card {
+    background:#ffffff;
+    border:1.5px solid #e2e8f0;
+    border-radius:18px; padding:1.35rem 1.4rem;
+    cursor:pointer; transition:all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    position:relative; overflow:hidden;
+    box-shadow:0 2px 10px rgba(15, 23, 42, 0.04);
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .ph-action-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, #1e1b4b, #4338ca, #0ea5e9);
+    opacity:0.85;
+  }
+  .ph-action-card:hover {
+    transform:translateY(-3px);
+    border-color:#c7d2fe;
+    box-shadow:0 12px 28px rgba(30, 27, 75, 0.1);
+  }
+  .ph-action-card:focus-visible { outline:2px solid #4338ca; outline-offset:2px; }
+  .ph-action-card:active { transform:scale(0.98); }
 
-  .ph-action-attendance { background:linear-gradient(135deg, #1d4ed8, #0ea5e9); }
-  .ph-action-syllabus   { background:linear-gradient(135deg, #059669, #34d399); }
-  .ph-action-assignment { background:linear-gradient(135deg, #d97706, #f59e0b); }
+  .ph-action-top {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:1rem;
+  }
+  .ph-action-icon-wrap {
+    width:44px; height:44px; border-radius:12px;
+    background:#eef2ff; border:1px solid #e0e7ff;
+    color:#3730a3;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition:all 0.22s ease;
+  }
+  .ph-action-card:hover .ph-action-icon-wrap {
+    background:linear-gradient(135deg, #1e1b4b, #312e81);
+    border-color:transparent;
+    color:#ffffff;
+    box-shadow:0 4px 14px rgba(49, 46, 129, 0.28);
+  }
+  .ph-action-arrow { color:#94a3b8; transition:all 0.22s ease; flex-shrink:0; }
+  .ph-action-card:hover .ph-action-arrow { color:#4338ca; transform:translate(2px, -2px); }
+  .ph-action-title { font-size:1.05rem; font-weight:700; color:#0f172a; margin-bottom:0.25rem; }
+  .ph-action-desc { font-size:0.8rem; color:#64748b; line-height:1.45; }
 
   /* ── animations ── */
   @keyframes ph-fadeup { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
   .ph-hero     { animation:ph-fadeup 0.35s ease both; }
   .ph-tabs     { animation:ph-fadeup 0.4s 0.05s ease both; }
   .ph-content  { animation:ph-fadeup 0.4s 0.1s ease both; }
-  .ph-actions-grid { animation:ph-fadeup 0.4s 0.15s ease both; }
+  .ph-actions-section { animation:ph-fadeup 0.4s 0.15s ease both; }
 
   /* ── responsive ── */
   @media (max-width:1024px) {
-    .ph-hero-stats { grid-template-columns:repeat(2,1fr); gap:1rem; }
-    .ph-hero-stat + .ph-hero-stat { border-left:none; padding-left:0; }
-    .ph-hero-stat:nth-child(odd) { padding-right:0; }
-    .ph-hero-stat { padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.08); }
-    .ph-hero-stat:last-child, .ph-hero-stat:nth-last-child(2):nth-child(odd) { border-bottom:none; }
+    .ph-hero-stats { grid-template-columns:repeat(2,1fr); gap:0.75rem; }
   }
 
   @media (max-width:768px) {
-    .ph-hero { padding:1.75rem 1.25rem 1.5rem; border-radius:18px; }
-    .ph-hero-top { flex-direction:column; gap:1rem; }
+    .ph-hero { padding:1.5rem 1.25rem; border-radius:18px; }
+    .ph-hero-top { flex-direction:column; gap:1rem; margin-bottom:1.35rem; }
     .ph-hero-name { font-size:1.5rem; }
-    .ph-hero-stats { grid-template-columns:1fr 1fr; }
-    .ph-grid-2 { grid-template-columns:1fr; }
-    .ph-actions-grid { grid-template-columns:1fr; gap:0.85rem; }
+    .ph-grid-2 { grid-template-columns:1fr; gap:1rem; }
+    .ph-actions-grid { grid-template-columns:1fr; gap:0.75rem; }
+    .ph-action-card {
+      flex-direction:row; align-items:center; gap:0.9rem;
+      padding:1rem 1.1rem;
+    }
+    .ph-action-card::before {
+      width:3px; height:auto; bottom:0; right:auto;
+      background:linear-gradient(180deg, #1e1b4b, #4338ca, #0ea5e9);
+    }
+    .ph-action-top { margin-bottom:0; }
+    .ph-action-arrow-desktop { display:none; }
+    .ph-action-body { flex:1; min-width:0; }
     .ph-tabs { overflow-x:auto; gap:0; }
-    .ph-tab { white-space:nowrap; flex-shrink:0; padding:0.6rem 1rem; font-size:0.82rem; }
-    .ph-card { padding:1.25rem; }
+    .ph-tab { white-space:nowrap; flex-shrink:0; padding:0.6rem 1rem; font-size:0.84rem; }
+    .ph-card { padding:1.2rem; }
+  }
+
+  @media (min-width:769px) {
+    .ph-action-arrow-mobile { display:none; }
   }
 
   @media (max-width:480px) {
-    .ph-hero { padding:1.25rem 1rem 1.25rem; border-radius:14px; }
+    .ph-hero { padding:1.25rem 1rem; border-radius:16px; }
     .ph-avatar { width:56px; height:56px; border-radius:14px; font-size:1.5rem; }
-    .ph-hero-name { font-size:1.3rem; }
-    .ph-hero-stats { grid-template-columns:1fr 1fr; gap:0.5rem; }
-    .ph-hero-stat + .ph-hero-stat { border:none; padding:0; }
-    .ph-hero-stat { padding:0.4rem 0.6rem; background:rgba(255,255,255,0.05); border-radius:8px; }
+    .ph-hero-name { font-size:1.35rem; }
+    .ph-hero-stats { grid-template-columns:1fr 1fr; gap:0.55rem; padding-top:1rem; }
+    .ph-hero-stat { padding:0.65rem 0.75rem; border-radius:10px; }
+    .ph-hero-stat-label { font-size:0.64rem; }
+    .ph-hero-stat-value { font-size:0.85rem; }
     .ph-hero-actions { width:100%; }
-    .ph-btn-outline, .ph-btn-danger { flex:1; justify-content:center; font-size:0.78rem; padding:0.45rem 0.75rem; }
+    .ph-btn-outline, .ph-btn-danger { flex:1; justify-content:center; font-size:0.78rem; padding:0.5rem 0.75rem; }
     .ph-courses-grid { grid-template-columns:1fr; }
-    .ph-actions-grid { margin-top:1.25rem; }
-    .ph-action-card { padding:1.25rem; }
+    .ph-card { padding:1.05rem 1.1rem; border-radius:16px; }
+    .ph-info-row { gap:0.75rem; padding:0.65rem 0; }
+    .ph-info-label { font-size:0.78rem; }
+    .ph-info-value { font-size:0.82rem; }
   }
 `;
+
+const PHInfoRow = ({ label, value }) => (
+  <div className="ph-info-row">
+    <span className="ph-info-label">{label}</span>
+    <span className="ph-info-value">{value || 'N/A'}</span>
+  </div>
+);
 
 /* ─── Component ─────────────────────────────────────────── */
 const ProfessorHome = () => {
@@ -232,7 +306,7 @@ const ProfessorHome = () => {
       if (!email) {
         const storedUser = localStorage.getItem('user');
         if (storedUser) {
-          try { const user = JSON.parse(storedUser); email = user.email; } catch (e) {}
+          try { const user = JSON.parse(storedUser); email = user.email; } catch { /* ignore invalid json */ }
         }
       }
       if (!email) { navigate('/professor/login'); return; }
@@ -247,7 +321,7 @@ const ProfessorHome = () => {
         if (storedData) { setProfessorData(JSON.parse(storedData)); }
         else { navigate('/professor/login'); }
       }
-    } catch (error) {
+    } catch {
       navigate('/professor/login');
     } finally {
       setLoading(false);
@@ -273,15 +347,15 @@ const ProfessorHome = () => {
     if (data.joiningDate) {
       try {
         const date = new Date(data.joiningDate);
-        if (!isNaN(date.getTime())) joiningDate = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-      } catch (e) {}
+        if (!isNaN(date.getTime())) joiningDate = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch { /* ignore invalid date */ }
     }
     let lastLogin = 'Never logged in';
     if (data.lastLogin) {
       try {
         const date = new Date(data.lastLogin);
-        if (!isNaN(date.getTime())) lastLogin = date.toLocaleString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      } catch (e) {}
+        if (!isNaN(date.getTime())) lastLogin = date.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch { /* ignore invalid date */ }
     }
     const professorId = data.id || data._id || 'N/A';
     let departmentName = 'Not specified', departmentCode = '', departmentDescription = '';
@@ -345,6 +419,27 @@ const ProfessorHome = () => {
     );
   }
 
+  const quickActions = [
+    {
+      title: 'Attendance',
+      desc: 'Mark and manage student attendance',
+      icon: ClipboardList,
+      onClick: navigateToAttendance,
+    },
+    {
+      title: 'Syllabus',
+      desc: 'View and manage course syllabus',
+      icon: BookOpen,
+      onClick: navigateToSyllabus,
+    },
+    {
+      title: 'Assignments',
+      desc: 'Create and grade assignments',
+      icon: FileText,
+      onClick: navigateToAssignments,
+    },
+  ];
+
   return (
     <>
       <style>{styles}</style>
@@ -356,24 +451,28 @@ const ProfessorHome = () => {
             <div className="ph-hero-top">
               <div className="ph-avatar-row">
                 <div className="ph-avatar">{professorData.name?.charAt(0)}</div>
-                <div>
+                <div className="ph-hero-identity">
                   <div className="ph-hero-name">{professorData.name}</div>
                   <div className="ph-hero-email">{professorData.email}</div>
-                  <span className="ph-status-pill">
-                    <span className="ph-status-dot" /> {professorData.statusText}
+                  <span className={`ph-status-pill ${professorData.isActive ? 'active' : 'inactive'}`}>
+                    <span className={`ph-status-dot ${professorData.isActive ? 'active' : 'inactive'}`} /> {professorData.statusText}
                   </span>
                 </div>
               </div>
               <div className="ph-hero-actions">
-                <button className="ph-btn-outline" onClick={navigateToChangePassword}>Change Password</button>
-                <button className="ph-btn-danger" onClick={handleLogout}>Logout</button>
+                <button className="ph-btn-outline" onClick={navigateToChangePassword}>
+                  <KeyRound size={14} /> Change Password
+                </button>
+                <button className="ph-btn-danger" onClick={handleLogout}>
+                  <LogOut size={14} /> Logout
+                </button>
               </div>
             </div>
 
             <div className="ph-hero-stats">
               <div className="ph-hero-stat">
                 <div className="ph-hero-stat-label">Professor ID</div>
-                <div className="ph-hero-stat-value" style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:'0.85rem' }}>{professorData.displayId}</div>
+                <div className="ph-hero-stat-value" style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:'0.82rem' }}>{professorData.displayId}</div>
               </div>
               <div className="ph-hero-stat">
                 <div className="ph-hero-stat-label">Department</div>
@@ -454,28 +553,46 @@ const ProfessorHome = () => {
                 <div className="ph-card-title">Account Information</div>
                 <PHInfoRow label="Account Status" value={professorData.isActive ? 'Active' : 'Inactive'} />
                 <PHInfoRow label="Last Login" value={professorData.lastLogin} />
-                <PHInfoRow label="Account Created" value={new Date().toLocaleDateString()} />
+                <PHInfoRow label="Account Created" value={new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} />
               </div>
             </div>
           )}
         </div>
 
         {/* ── Quick Actions ── */}
-        <div className="ph-actions-grid">
-          <div className="ph-action-card ph-action-attendance" onClick={navigateToAttendance}>
-            <div className="ph-action-icon">📋</div>
-            <div className="ph-action-title">Attendance</div>
-            <div className="ph-action-desc">Mark and manage student attendance</div>
-          </div>
-          <div className="ph-action-card ph-action-syllabus" onClick={navigateToSyllabus}>
-            <div className="ph-action-icon">📚</div>
-            <div className="ph-action-title">Syllabus</div>
-            <div className="ph-action-desc">View and manage course syllabus</div>
-          </div>
-          <div className="ph-action-card ph-action-assignment" onClick={navigateToAssignments}>
-            <div className="ph-action-icon">📝</div>
-            <div className="ph-action-title">Assignments</div>
-            <div className="ph-action-desc">Create and grade assignments</div>
+        <div className="ph-actions-section">
+          <div className="ph-actions-heading">Quick Actions</div>
+          <div className="ph-actions-grid">
+            {quickActions.map((action) => {
+              const ActionIcon = action.icon;
+              return (
+                <div
+                  key={action.title}
+                  className="ph-action-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={action.onClick}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      action.onClick();
+                    }
+                  }}
+                >
+                  <div className="ph-action-top">
+                    <div className="ph-action-icon-wrap">
+                      <ActionIcon size={21} strokeWidth={2} />
+                    </div>
+                    <ArrowUpRight size={18} className="ph-action-arrow ph-action-arrow-desktop" />
+                  </div>
+                  <div className="ph-action-body">
+                    <div className="ph-action-title">{action.title}</div>
+                    <div className="ph-action-desc">{action.desc}</div>
+                  </div>
+                  <ArrowUpRight size={18} className="ph-action-arrow ph-action-arrow-mobile" />
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -483,12 +600,5 @@ const ProfessorHome = () => {
     </>
   );
 };
-
-const PHInfoRow = ({ label, value }) => (
-  <div className="ph-info-row">
-    <span className="ph-info-label">{label}</span>
-    <span className="ph-info-value">{value || 'N/A'}</span>
-  </div>
-);
 
 export default ProfessorHome;
