@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff, Facebook, Instagram, Youtube } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+// Social links hidden for now; uncomment when social accounts are ready
+// import { Facebook, Instagram, Youtube } from "lucide-react";
 import axios from "axios";
 
 const SignIn = () => {
@@ -149,8 +151,8 @@ const SignIn = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center
-      bg-gradient-to-br from-blue-100 via-blue-200 to-blue-300 px-4 sm:px-6">
+    <div className="relative min-h-[100dvh] flex items-center justify-center
+      bg-gradient-to-br from-blue-100 via-blue-200 to-blue-300 px-4 py-16 sm:px-6">
 
       <button
         onClick={() => navigate("/")}
@@ -163,20 +165,20 @@ const SignIn = () => {
       </button>
 
       <div className={`bg-white rounded-3xl shadow-2xl
-        p-6 sm:p-8 lg:p-10
+        p-6 sm:p-8
         w-full max-w-[420px]
         transition-all duration-700 ease-out
         ${show ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-8 scale-95"}`}>
 
-        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-6 sm:mb-8 text-blue-950">
+        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-6 text-blue-950">
           {role === "student" ? "Student Login" : "Professor Login"}
         </h2>
 
-        <div className="relative flex bg-gray-200 rounded-xl p-1 mb-6 sm:mb-8">
+        <div className="relative flex bg-gray-200 rounded-xl p-1 mb-6">
           <span
-            className={`absolute top-1 left-1 h-10 sm:h-10.5 w-[48%]
-            bg-blue-950 rounded-lg transition-all
-            ${role === "professor" ? "translate-x-full" : ""}`}
+            className={`absolute inset-y-1 left-1 w-[calc(50%-4px)]
+            bg-blue-950 rounded-lg transition-transform duration-200
+            ${role === "professor" ? "translate-x-full" : "translate-x-0"}`}
           />
 
           <button
@@ -187,7 +189,7 @@ const SignIn = () => {
               setUserId("");
               setPassword("");
             }}
-            className={`relative z-10 w-1/2 py-2.5 font-semibold cursor-pointer
+            className={`relative z-10 w-1/2 py-2.5 text-sm font-semibold cursor-pointer transition-colors
             ${role === "student" ? "text-white" : "text-gray-700"}`}
           >
             Student
@@ -201,7 +203,7 @@ const SignIn = () => {
               setUserId("");
               setPassword("");
             }}
-            className={`relative z-10 w-1/2 py-2.5 font-semibold cursor-pointer
+            className={`relative z-10 w-1/2 py-2.5 text-sm font-semibold cursor-pointer transition-colors
             ${role === "professor" ? "text-white" : "text-gray-700"}`}
           >
             Professor
@@ -209,12 +211,12 @@ const SignIn = () => {
         </div>
 
         {apiError && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl">
             <p className="text-red-600 text-sm text-center">{apiError}</p>
           </div>
         )}
 
-        <div className="mb-2">
+        <div className="mb-4">
           <input
             type="text"
             value={userId}
@@ -226,18 +228,18 @@ const SignIn = () => {
               : "Professor Email ID"}
             autoComplete="off"
             className={`w-full border rounded-xl
-            px-4 py-2.5 sm:py-3 text-sm outline-none mb-3
-            focus:ring-2 focus:ring-blue-500
-            ${errors.userId ? "border-red-500" : ""}
-            ${loading ? "bg-gray-100 cursor-not-allowed" : ""}`}
+            px-4 py-2.5 sm:py-3 text-sm outline-none
+            focus:ring-2 focus:ring-blue-500 transition
+            ${errors.userId ? "border-red-500" : "border-slate-300"}
+            ${loading ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
           />
 
           {errors.userId && (
-            <p className="text-red-500 text-xs mt-1">{errors.userId}</p>
+            <p className="text-red-500 text-xs mt-1.5">{errors.userId}</p>
           )}
         </div>
 
-        <div className="mb-4">
+        <div className="mb-5">
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
@@ -249,15 +251,16 @@ const SignIn = () => {
               autoComplete="new-password"
               className={`w-full border rounded-xl
               px-4 py-2.5 sm:py-3 pr-12 text-sm outline-none
-              focus:ring-2 focus:ring-blue-500
-              ${errors.password ? "border-red-500" : ""}
-              ${loading ? "bg-gray-100 cursor-not-allowed" : ""}`}
+              focus:ring-2 focus:ring-blue-500 transition
+              ${errors.password ? "border-red-500" : "border-slate-300"}
+              ${loading ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
             />
 
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               disabled={loading}
+              aria-label={showPassword ? "Hide password" : "Show password"}
               className="absolute right-4 top-1/2 -translate-y-1/2
               text-gray-500 hover:text-blue-700 cursor-pointer
               disabled:opacity-50 disabled:cursor-not-allowed"
@@ -267,7 +270,7 @@ const SignIn = () => {
           </div>
 
           {errors.password && (
-            <p className="text-red-500 text-xs mt-1">{errors.password}</p>
+            <p className="text-red-500 text-xs mt-1.5">{errors.password}</p>
           )}
         </div>
 
@@ -279,7 +282,7 @@ const SignIn = () => {
           transition cursor-pointer
           ${loading
             ? "opacity-70 cursor-not-allowed hover:scale-100"
-            : "hover:scale-[1.03]"}`}
+            : "hover:scale-[1.02]"}`}
         >
           {loading ? (
             <span className="flex items-center justify-center gap-2">
@@ -294,11 +297,11 @@ const SignIn = () => {
           )}
         </button>
 
-        <div className="flex justify-center sm:justify-end mb-5">
+        <div className="mt-4 text-center">
           <button
             onClick={() => navigate("/forgot-password")}
             disabled={loading}
-            className="text-l text-blue-900 pt-2 cursor-pointer
+            className="text-sm font-medium text-blue-900 cursor-pointer
             hover:underline transition duration-200
             disabled:opacity-50 disabled:cursor-not-allowed"
           >
@@ -306,6 +309,7 @@ const SignIn = () => {
           </button>
         </div>
 
+        {/* Social links temporarily hidden (code kept intact for future accounts):
         <div className="mt-2">
           <p className="text-center text-sm text-gray-500 mb-5">
             Follow CAMPUS FLOW
@@ -331,10 +335,13 @@ const SignIn = () => {
             </a>
           </div>
         </div>
+        */}
 
-        <p className="text-xs text-center text-gray-500 mt-6">
-          Campus Flow • Secure College Login Portal
-        </p>
+        <div className="mt-5 pt-4 border-t border-slate-100">
+          <p className="text-xs text-center text-gray-500">
+            Campus Flow • Secure College Login Portal
+          </p>
+        </div>
       </div>
     </div>
   );
