@@ -13,12 +13,12 @@ const styles = `
 
   /* ── page wrapper ── */
   .sa-root {
-    min-height: 100vh;
-    background: #f5f6fa;
-    background-image:
-      radial-gradient(ellipse at 15% 10%, rgba(56,189,248,0.07) 0%, transparent 55%),
-      radial-gradient(ellipse at 85% 90%, rgba(99,102,241,0.06) 0%, transparent 55%);
-    padding: 2.5rem 2rem;
+    min-height: auto;
+    background: transparent;
+
+
+
+    padding: 0;
   }
 
   /* ── page title ── */
@@ -327,7 +327,7 @@ const styles = `
 
   /* 480px and below — iPhone SE, small phones */
   @media (max-width: 480px) {
-    .sa-root { padding: 1rem 0.75rem; }
+
 
     .sa-title-icon { width: 36px; height: 36px; border-radius: 11px; }
     .sa-title-text { font-size: 1.35rem; }
@@ -355,7 +355,7 @@ const styles = `
 
   /* 481px – 640px — iPhone XR, iPhone 12 Pro, Pixel 7, Galaxy S8+ */
   @media (min-width: 481px) and (max-width: 640px) {
-    .sa-root { padding: 1.25rem 1rem; }
+
     .sa-title-text { font-size: 1.55rem; }
     .sa-hero { padding: 1.6rem 1.5rem; border-radius: 20px; }
     .sa-hero-stats { grid-template-columns: 1fr; gap: 1.1rem; }
@@ -370,7 +370,7 @@ const styles = `
 
   /* 641px – 768px — iPhone 14 Pro Max, Galaxy S20 Ultra, Surface Duo */
   @media (min-width: 641px) and (max-width: 768px) {
-    .sa-root { padding: 1.5rem 1.25rem; }
+
     .sa-title-text { font-size: 1.7rem; }
     .sa-hero { padding: 1.75rem 1.75rem; }
     .sa-hero-stats { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
@@ -384,7 +384,7 @@ const styles = `
 
   /* 769px – 1024px — iPad Mini, iPad Air, iPad Pro, Surface Pro 7, Galaxy Z Fold 5 */
   @media (min-width: 769px) and (max-width: 1024px) {
-    .sa-root { padding: 2rem 1.5rem; }
+
     .sa-hero { padding: 2rem 2rem; }
     .sa-hero-stats { grid-template-columns: 1fr 1fr 1fr; }
     .sa-hero-stat-value { font-size: 2.4rem; }
@@ -395,7 +395,7 @@ const styles = `
 
   /* 1025px – 1280px — Nest Hub, Asus Zenbook Fold, Samsung A51/71 landscape */
   @media (min-width: 1025px) and (max-width: 1280px) {
-    .sa-root { padding: 2rem 1.75rem; }
+
     .sa-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
   }
 
@@ -551,7 +551,7 @@ const StudentAttendance = () => {
       } else {
         setSubjectDetail(prev => ({ ...prev, [subjectId]: { loading: false, error: res.data.message, records: [] } }));
       }
-    } catch (err) {
+    } catch {
       setSubjectDetail(prev => ({ ...prev, [subjectId]: { loading: false, error: 'Failed to load detail.', records: [] } }));
     }
   };
