@@ -19,6 +19,7 @@ const styles = `
     transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
     box-shadow: 4px 0 30px rgba(0,0,0,0.25);
     overflow: hidden;
+    overscroll-behavior: contain;
   }
   .pl-sidebar::before {
     content: '';
@@ -53,12 +54,13 @@ const styles = `
     width: 34px; height: 34px; border-radius: 10px;
     background: rgba(255,255,255,0.08);
     border: 1px solid rgba(255,255,255,0.14);
-    color: rgba(226,232,240,0.9);
+    color: rgba(226,232,240,0.92);
     cursor: pointer; flex-shrink: 0;
     align-items: center; justify-content: center;
     transition: all 0.2s;
   }
   .pl-close-btn:hover { background: rgba(255,255,255,0.16); color: #ffffff; }
+  .pl-close-btn:active { transform: scale(0.94); }
 
   .pl-nav {
     display: flex; flex-direction: column; gap: 0.35rem;
@@ -183,11 +185,11 @@ const styles = `
     .pl-close-btn { display: flex; }
     .pl-mobile-header { display: flex; }
     .pl-main { margin-left: 0; width: 100%; max-width: 100vw; overflow-x: hidden; }
-    .pl-main-inner { padding: 1rem; padding-top: calc(60px + 1.15rem); overflow-x: hidden; }
+    .pl-main-inner { padding: 1rem 1rem 2rem; padding-top: calc(60px + 1.1rem); overflow-x: hidden; }
   }
 
   @media (max-width: 480px) {
-    .pl-main-inner { padding: 0.85rem; padding-top: calc(60px + 1rem); }
+    .pl-main-inner { padding: 0.85rem 0.85rem 2rem; padding-top: calc(60px + 1rem); }
   }
 `;
 
@@ -206,8 +208,15 @@ const ProfessorLayout = () => {
 
   useEffect(() => {
     const handlePopState = () => setSidebarOpen(false);
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   useEffect(() => {

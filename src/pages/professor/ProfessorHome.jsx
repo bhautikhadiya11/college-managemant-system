@@ -107,7 +107,11 @@ const styles = `
   .ph-hero-stat-value { font-size:0.95rem; font-weight:700; color:#fff; line-height:1.3; word-break:break-word; }
 
   /* ── tabs ── */
-  .ph-tabs { display:flex; gap:0.25rem; margin-bottom:1.5rem; border-bottom:1.5px solid #e2e8f0; }
+  .ph-tabs {
+    display:flex; gap:0.25rem; margin-bottom:1.5rem; border-bottom:1.5px solid #e2e8f0;
+    scrollbar-width:none; -ms-overflow-style:none;
+  }
+  .ph-tabs::-webkit-scrollbar { display:none; }
   .ph-tab {
     padding:0.65rem 1.25rem; border:none; background:transparent; cursor:pointer;
     font-size:0.875rem; font-weight:500; color:#64748b;
@@ -146,7 +150,7 @@ const styles = `
   .ph-info-label { font-size:0.82rem; color:#64748b; font-weight:500; flex-shrink:0; }
   .ph-info-value {
     font-size:0.875rem; font-weight:600; color:#0f172a;
-    text-align:right; flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.4;
+    text-align:right; flex:1; min-width:0; word-break:break-word; overflow-wrap:break-word; line-height:1.4;
   }
 
   /* course cards */
@@ -197,6 +201,7 @@ const styles = `
     border-color:#c7d2fe;
     box-shadow:0 12px 28px rgba(30, 27, 75, 0.1);
   }
+  .ph-action-card:focus-visible { outline:2px solid #4338ca; outline-offset:2px; }
   .ph-action-card:active { transform:scale(0.98); }
 
   .ph-action-top {
@@ -270,6 +275,10 @@ const styles = `
     .ph-hero-actions { width:100%; }
     .ph-btn-outline, .ph-btn-danger { flex:1; justify-content:center; font-size:0.78rem; padding:0.5rem 0.75rem; }
     .ph-courses-grid { grid-template-columns:1fr; }
+    .ph-card { padding:1.05rem 1.1rem; border-radius:16px; }
+    .ph-info-row { gap:0.75rem; padding:0.65rem 0; }
+    .ph-info-label { font-size:0.78rem; }
+    .ph-info-value { font-size:0.82rem; }
   }
 `;
 
@@ -463,7 +472,7 @@ const ProfessorHome = () => {
             <div className="ph-hero-stats">
               <div className="ph-hero-stat">
                 <div className="ph-hero-stat-label">Professor ID</div>
-                <div className="ph-hero-stat-value" style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:'0.85rem' }}>{professorData.displayId}</div>
+                <div className="ph-hero-stat-value" style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:'0.82rem' }}>{professorData.displayId}</div>
               </div>
               <div className="ph-hero-stat">
                 <div className="ph-hero-stat-label">Department</div>
@@ -557,7 +566,19 @@ const ProfessorHome = () => {
             {quickActions.map((action) => {
               const ActionIcon = action.icon;
               return (
-                <div key={action.title} className="ph-action-card" onClick={action.onClick}>
+                <div
+                  key={action.title}
+                  className="ph-action-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={action.onClick}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      action.onClick();
+                    }
+                  }}
+                >
                   <div className="ph-action-top">
                     <div className="ph-action-icon-wrap">
                       <ActionIcon size={21} strokeWidth={2} />

@@ -100,7 +100,11 @@ const styles = `
   }
 
   /* ── tabs ── */
-  .sh-tabs { display:flex; gap:0.25rem; margin-bottom:1.5rem; border-bottom:1.5px solid #e2e8f0; }
+  .sh-tabs {
+    display:flex; gap:0.25rem; margin-bottom:1.5rem; border-bottom:1.5px solid #e2e8f0;
+    scrollbar-width:none; -ms-overflow-style:none;
+  }
+  .sh-tabs::-webkit-scrollbar { display:none; }
   .sh-tab {
     padding:0.65rem 1.25rem; border:none; background:transparent; cursor:pointer;
     font-size:0.875rem; font-weight:500; color:#64748b;
@@ -131,7 +135,7 @@ const styles = `
   .sh-info-label { font-size:0.82rem; color:#64748b; font-weight:500; flex-shrink:0; }
   .sh-info-value {
     font-size:0.875rem; font-weight:600; color:#0f172a;
-    text-align:right; flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.4;
+    text-align:right; flex:1; min-width:0; word-break:break-word; overflow-wrap:break-word; line-height:1.4;
   }
 
   /* ── quick actions (Theme-aligned Premium Navy / Indigo / Slate UI) ── */
@@ -162,6 +166,7 @@ const styles = `
     border-color:#c7d2fe;
     box-shadow:0 12px 28px rgba(30, 27, 75, 0.1);
   }
+  .sh-action-card:focus-visible { outline:2px solid #4338ca; outline-offset:2px; }
   .sh-action-card:active { transform:scale(0.98); }
 
   .sh-action-top {
@@ -235,6 +240,10 @@ const styles = `
     .sh-stat-value { font-size:0.85rem; }
     .sh-hero-actions { width:100%; }
     .sh-btn-outline, .sh-btn-danger { flex:1; justify-content:center; font-size:0.78rem; padding:0.5rem 0.75rem; }
+    .sh-card { padding:1.05rem 1.1rem; border-radius:16px; }
+    .sh-info-row { gap:0.75rem; padding:0.65rem 0; }
+    .sh-info-label { font-size:0.78rem; }
+    .sh-info-value { font-size:0.82rem; }
   }
 `;
 
@@ -262,7 +271,7 @@ const formatStudentData = (data) => {
 const SHInfoRow = ({ label, value, mono }) => (
   <div className="sh-info-row">
     <span className="sh-info-label">{label}</span>
-    <span className="sh-info-value" style={mono ? { fontFamily:"'JetBrains Mono',monospace", fontSize:'0.82rem' } : {}}>{value || 'N/A'}</span>
+    <span className="sh-info-value" style={mono ? { fontFamily:"'JetBrains Mono',monospace", fontSize:'0.8rem' } : {}}>{value || 'N/A'}</span>
   </div>
 );
 
@@ -394,7 +403,7 @@ const StudentHome = () => {
             <div className="sh-hero-stats">
               <div className="sh-hero-stat">
                 <div className="sh-stat-label">Enrollment No.</div>
-                <div className="sh-stat-value" style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:'0.84rem' }}>{studentData.enrollmentNum}</div>
+                <div className="sh-stat-value" style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:'0.82rem' }}>{studentData.enrollmentNum}</div>
               </div>
               <div className="sh-hero-stat">
                 <div className="sh-stat-label">Department</div>
@@ -485,7 +494,19 @@ const StudentHome = () => {
             {quickActions.map((action) => {
               const ActionIcon = action.icon;
               return (
-                <div key={action.title} className="sh-action-card" onClick={action.onClick}>
+                <div
+                  key={action.title}
+                  className="sh-action-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={action.onClick}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      action.onClick();
+                    }
+                  }}
+                >
                   <div className="sh-action-top">
                     <div className="sh-action-icon-wrap">
                       <ActionIcon size={21} strokeWidth={2} />
