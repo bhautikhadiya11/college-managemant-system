@@ -711,6 +711,16 @@ const AttendancePct = ({ pct }) => {
   );
 };
 
+const ATTENDANCE_TIME_SLOTS = [
+  '09:00 - 10:00',
+  '10:00 - 11:00',
+  '11:00 - 12:00',
+  '12:00 - 01:00',
+  '01:00 - 02:00',
+  '02:00 - 03:00',
+  '03:00 - 04:00',
+];
+
 /* ─── Main Component ─────────────────────────────────────── */
 const AttendancePage = () => {
   const navigate = useNavigate();
@@ -742,6 +752,7 @@ const AttendancePage = () => {
   // Edit attendance state
   const [editingRow, setEditingRow] = useState(null); // { studentId, name, currentStatus }
   const [editDate, setEditDate] = useState('');
+  const [editTimeSlot, setEditTimeSlot] = useState('');
   const [editStatus, setEditStatus] = useState('');
   const [editSaving, setEditSaving] = useState(false);
 
@@ -909,6 +920,13 @@ const AttendancePage = () => {
     setAttendanceStatus(allPresent);
   };
 
+  const openEditModal = (student) => {
+    setEditingRow({ studentId: student._id, name: student.name });
+    setEditDate(reportToDate);
+    setEditTimeSlot('');
+    setEditStatus('present');
+  };
+
   const submitEdit = async () => {
     if (!editingRow || !editDate || !editStatus || !selectedSubject?._id) return;
     if (editDate > getLocalTodayString()) {
@@ -922,10 +940,12 @@ const AttendancePage = () => {
         subjectId: selectedSubject._id,
         studentId: editingRow.studentId,
         date: editDate,
+        ...(editTimeSlot && { timeSlot: editTimeSlot }),
         status: editStatus,
       }, { headers: { Authorization: `Bearer ${token}` } });
       if (res.data.success) {
-        setMessage({ type: 'success', text: `Attendance updated for ${editingRow.name} on ${editDate}` });
+        const slotSuffix = editTimeSlot ? ` (${editTimeSlot})` : '';
+        setMessage({ type: 'success', text: `Attendance updated for ${editingRow.name} on ${editDate}${slotSuffix}` });
         setEditingRow(null);
         fetchAttendanceReport();
       } else {
@@ -1199,13 +1219,9 @@ const AttendancePage = () => {
                           onChange={(e) => setAttendanceTimeSlot(e.target.value)}
                           className="att-date-input"
                         >
-                          <option value="09:00 - 10:00">09:00 - 10:00</option>
-                          <option value="10:00 - 11:00">10:00 - 11:00</option>
-                          <option value="11:00 - 12:00">11:00 - 12:00</option>
-                          <option value="12:00 - 01:00">12:00 - 01:00</option>
-                          <option value="01:00 - 02:00">01:00 - 02:00</option>
-                          <option value="02:00 - 03:00">02:00 - 03:00</option>
-                          <option value="03:00 - 04:00">03:00 - 04:00</option>
+                          {ATTENDANCE_TIME_SLOTS.map((slot) => (
+                            <option key={slot} value={slot}>{slot}</option>
+                          ))}
                         </select>
                         <DatePickerField
                           value={attendanceDate}
@@ -1483,6 +1499,15 @@ const AttendancePage = () => {
                         />
                       </div>
                       <div className="att-edit-group">
+                        <label className="att-edit-label">Time Slot</label>
+                        <select value={editTimeSlot} onChange={(e) => setEditTimeSlot(e.target.value)} className="att-edit-select">
+                          <option value="">Any / Latest</option>
+                          {ATTENDANCE_TIME_SLOTS.map((slot) => (
+                            <option key={slot} value={slot}>{slot}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="att-edit-group">
                         <label className="att-edit-label">Status</label>
                         <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)} className="att-edit-select">
                           <option value="present">Present</option>
@@ -1541,11 +1566,7 @@ const AttendancePage = () => {
                           <button
                             type="button"
                             className="att-mobile-edit-btn"
-                            onClick={() => {
-                              setEditingRow({ studentId: student._id, name: student.name });
-                              setEditDate(reportToDate);
-                              setEditStatus('present');
-                            }}
+                            onClick={() => openEditModal(student)}
                           >
                             <Pencil size={14} /> Edit Attendance
                           </button>
@@ -1585,11 +1606,7 @@ const AttendancePage = () => {
                                   type="button"
                                   className="att-edit-btn-icon"
                                   title="Edit attendance for a specific date"
-                                  onClick={() => {
-                                    setEditingRow({ studentId: student._id, name: student.name });
-                                    setEditDate(reportToDate);
-                                    setEditStatus('present');
-                                  }}
+                                  onClick={() => openEditModal(student)}
                                 >
                                   <Pencil size={15} />
                                 </button>

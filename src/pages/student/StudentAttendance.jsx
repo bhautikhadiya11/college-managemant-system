@@ -692,9 +692,9 @@ const StudentAttendance = () => {
                     )}
                     {detail && !detail.loading && detail.records.length > 0 && (
                       <div className="sa-detail-list">
-                        {detail.records.map((rec) => (
-                          <div key={rec.date} className="sa-detail-row">
-                            <span className="sa-detail-date">{rec.date}</span>
+                        {detail.records.map((rec, idx) => (
+                          <div key={`${rec.date}-${rec.timeSlot || idx}`} className="sa-detail-row">
+                            <span className="sa-detail-date">{rec.date}{rec.timeSlot ? ` · ${rec.timeSlot}` : ''}</span>
                             <span className={`sa-detail-badge ${rec.status}`}>
                               {rec.status === 'present' ? '✓ Present' : '✕ Absent'}
                             </span>
