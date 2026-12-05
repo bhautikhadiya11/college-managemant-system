@@ -275,10 +275,23 @@ const SHInfoRow = ({ label, value, mono }) => (
   </div>
 );
 
+const getCachedStudentProfile = () => {
+  try {
+    const raw = sessionStorage.getItem('userData') || localStorage.getItem('userData') || localStorage.getItem('user');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed?.departmentCode !== undefined || typeof parsed?.department === 'string'
+      ? parsed
+      : formatStudentData(parsed);
+  } catch {
+    return null;
+  }
+};
+
 /* ─── Component ─────────────────────────────────────────────────────────── */
 const StudentHome = () => {
-  const [studentData, setStudentData] = useState(null);
-  const [loading, setLoading]         = useState(true);
+  const [studentData, setStudentData] = useState(getCachedStudentProfile);
+  const [loading, setLoading]         = useState(() => !getCachedStudentProfile());
   const [activeTab, setActiveTab]     = useState('overview');
   const location = useLocation();
   const navigate = useNavigate();
@@ -287,24 +300,23 @@ const StudentHome = () => {
 
   const loadStudentData = async () => {
     try {
-      setLoading(true);
       let enrollmentNum = null;
       if (location.state?.user) {
         const ud = location.state.user;
         localStorage.setItem('userData', JSON.stringify(ud));
         enrollmentNum = ud.enrollmentNum;
       } else {
-        const stored = localStorage.getItem('userData') || localStorage.getItem('user');
+        const stored = sessionStorage.getItem('userData') || localStorage.getItem('userData') || localStorage.getItem('user');
         if (stored) enrollmentNum = JSON.parse(stored).enrollmentNum;
       }
-      if (!enrollmentNum) { navigate('/signin'); return; }
+      if (!enrollmentNum) { setLoading(false); navigate('/signin'); return; }
       await fetchProfile(enrollmentNum);
     } catch { setLoading(false); }
   };
 
   const fetchProfile = async (enrollmentNum) => {
     try {
-      const token = localStorage.getItem('authToken');
+      const token = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
       const res   = await axios.get(`https://cms-backend-wl7u.onrender.com/api/student/profile/${enrollmentNum}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -322,7 +334,7 @@ const StudentHome = () => {
     } finally { setLoading(false); }
   };
 
-  const handleLogout           = () => { localStorage.clear(); navigate('/signin'); };
+  const handleLogout           = () => { sessionStorage.clear(); localStorage.clear(); navigate('/signin'); };
   const navigateToFees         = () => navigate('/student/fees');
   const navigateToSyllabus     = () => navigate('/student/syllabus');
   const navigateToAssignments  = () => navigate('/student/assignments');

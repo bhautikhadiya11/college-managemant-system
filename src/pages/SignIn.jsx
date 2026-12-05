@@ -29,11 +29,14 @@ const SignIn = () => {
 
   useEffect(() => {
     setTimeout(() => setShow(true), 100);
+    // Warm up Render backend while user enters credentials
+    fetch("https://cms-backend-wl7u.onrender.com/api/test").catch(() => {});
   }, []);
 
   const validate = () => {
     let err = {};
     setApiError("");
+    const trimmedId = userId.trim();
 
     if (!password.trim()) {
       err.password = "Please fill this input";
@@ -42,15 +45,15 @@ const SignIn = () => {
     }
 
     if (role === "student") {
-      if (!userId.trim()) {
+      if (!trimmedId) {
         err.userId = "Please fill this input";
-      } else if (!/^\d{12}$/.test(userId)) {
+      } else if (!/^\d{12}$/.test(trimmedId)) {
         err.userId = "Enrollment must be 12 digits";
       }
     } else {
-      if (!userId.trim()) {
+      if (!trimmedId) {
         err.userId = "Please fill this input";
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userId)) {
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedId)) {
         err.userId = "Enter valid email";
       }
     }
@@ -77,7 +80,7 @@ const SignIn = () => {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        timeout: 10000
+        timeout: 45000
       });
 
       console.log("✅ Response received:", response.data);

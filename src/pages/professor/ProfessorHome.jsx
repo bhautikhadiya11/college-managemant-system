@@ -289,10 +289,25 @@ const PHInfoRow = ({ label, value }) => (
   </div>
 );
 
+const getCachedProfessorData = () => {
+  try {
+    const raw = localStorage.getItem('professorData');
+    const parsed = raw ? JSON.parse(raw) : null;
+    const sessionRaw = sessionStorage.getItem('userData');
+    const sessionUser = sessionRaw ? JSON.parse(sessionRaw) : null;
+    if (parsed && sessionUser?.email && parsed.email !== sessionUser.email) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+};
+
 /* ─── Component ─────────────────────────────────────────── */
 const ProfessorHome = () => {
-  const [professorData, setProfessorData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [professorData, setProfessorData] = useState(getCachedProfessorData);
+  const [loading, setLoading] = useState(() => !getCachedProfessorData());
   const [activeTab, setActiveTab] = useState('overview');
   const location = useLocation();
   const navigate = useNavigate();
@@ -301,15 +316,14 @@ const ProfessorHome = () => {
 
   const loadProfessorData = async () => {
     try {
-      setLoading(true);
       let email = location.state?.user?.email;
       if (!email) {
-        const storedUser = localStorage.getItem('user');
+        const storedUser = sessionStorage.getItem('userData') || localStorage.getItem('user') || localStorage.getItem('professorData');
         if (storedUser) {
           try { const user = JSON.parse(storedUser); email = user.email; } catch { /* ignore invalid json */ }
         }
       }
-      if (!email) { navigate('/professor/login'); return; }
+      if (!email) { setLoading(false); navigate('/signin'); return; }
       const fullData = await fetchCompleteProfile(email);
       if (fullData) {
         const formattedData = formatProfessorData(fullData);
@@ -319,10 +333,10 @@ const ProfessorHome = () => {
       } else {
         const storedData = localStorage.getItem('professorData');
         if (storedData) { setProfessorData(JSON.parse(storedData)); }
-        else { navigate('/professor/login'); }
+        else { navigate('/signin'); }
       }
     } catch {
-      navigate('/professor/login');
+      navigate('/signin');
     } finally {
       setLoading(false);
     }
@@ -330,7 +344,7 @@ const ProfessorHome = () => {
 
   const fetchCompleteProfile = async (email) => {
     try {
-      const token = localStorage.getItem('authToken');
+      const token = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
       const response = await axios.get(`https://cms-backend-wl7u.onrender.com/api/professor/profile/${email}`, {
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
@@ -400,7 +414,7 @@ const ProfessorHome = () => {
   const navigateToAttendance = () => navigate('/professor/attendance');
   const navigateToSyllabus = () => navigate('/professor/syllabus');
   const navigateToAssignments = () => navigate('/professor/assignments');
-  const handleLogout = () => { localStorage.clear(); navigate('/signin'); };
+  const handleLogout = () => { sessionStorage.clear(); localStorage.clear(); navigate('/signin'); };
   const navigateToChangePassword = () => navigate('/professor/change-password');
 
   if (loading) return <PageLoader text="Loading dashboard..." />;
