@@ -69,11 +69,8 @@ const SignIn = () => {
         : "https://cms-backend-wl7u.onrender.com/api/auth/professor/login";
 
       const payload = role === "student"
-        ? { enrollmentId: userId, password }
-        : { email: userId, password };
-
-      console.log("📡 Sending request to:", endpoint);
-      console.log("📦 Payload:", payload);
+        ? { enrollmentId: userId.trim(), password }
+        : { email: userId.trim(), password };
 
       const response = await axios.post(endpoint, payload, {
         headers: {
@@ -120,7 +117,12 @@ const SignIn = () => {
     const message = error.response.data?.message || error.response.data?.error;
 
     if (status === 401) {
-      setApiError("Invalid email or password. Please check your credentials.");
+      setApiError(
+        message ||
+        (role === "student"
+          ? "Invalid enrollment number or password. Please check your credentials."
+          : "Invalid email or password. Please check your credentials.")
+      );
     } else if (status === 404) {
       setApiError("Login endpoint not found. Please contact support.");
     } else if (status === 500) {
