@@ -749,6 +749,15 @@ const AttendancePage = () => {
   const [attendancePct, setAttendancePct] = useState({});
   const [loadingPct, setLoadingPct] = useState(false);
 
+  // Auto-dismiss status messages after 4 seconds
+  useEffect(() => {
+    if (!message?.text) return;
+    const timer = setTimeout(() => {
+      setMessage({ type: '', text: '' });
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
   // Validate token and role on mount
   useEffect(() => {
     const token = sessionStorage.getItem('authToken');
@@ -930,9 +939,13 @@ const AttendancePage = () => {
   };
 
   const submitAttendance = async () => {
-    if (!selectedSubject?._id || !attendanceDate) {
+    const currentToday = getLocalTodayString();
+    if (!selectedSubject?._id || !currentToday) {
       setMessage({ type: 'error', text: 'Please select a subject and date' });
       return;
+    }
+    if (attendanceDate !== currentToday) {
+      setAttendanceDate(currentToday);
     }
     if (students.length === 0) {
       setMessage({ type: 'error', text: 'No students to mark attendance for this subject.' });
@@ -940,7 +953,7 @@ const AttendancePage = () => {
     }
     const payload = {
       subjectId: selectedSubject._id,
-      date: attendanceDate,
+      date: currentToday,
       timeSlot: attendanceTimeSlot,
       division: attendanceDivision,
       UserRole: 'professor',
@@ -1605,7 +1618,19 @@ const AttendancePage = () => {
                 message.type === 'info'    ? 'msg-info'    : 'msg-error'
               }`}>
                 {message.type === 'success' ? <CheckCircle size={17} /> : <AlertCircle size={17} />}
-                {message.text}
+                <span style={{ flex: 1 }}>{message.text}</span>
+                <button
+                  type="button"
+                  onClick={() => setMessage({ type: '', text: '' })}
+                  aria-label="Dismiss message"
+                  style={{
+                    background: 'none', border: 'none', color: 'inherit',
+                    cursor: 'pointer', display: 'flex', alignItems: 'center',
+                    padding: '0.15rem', opacity: 0.75, flexShrink: 0,
+                  }}
+                >
+                  <X size={15} />
+                </button>
               </div>
             )}
           </div>

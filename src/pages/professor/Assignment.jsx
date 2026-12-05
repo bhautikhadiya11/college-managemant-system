@@ -50,17 +50,19 @@ const styles = `
   /* ── subject grid ── */
   .pa-subj-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.15rem;
     margin-bottom: 2rem;
   }
   .pa-subj-card {
     background: #fff; border: 1.5px solid #e2e8f0;
     border-radius: 18px; padding: 1.25rem 1.35rem;
     box-shadow: 0 2px 12px rgba(15,23,42,0.04);
-    transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
     position: relative; overflow: hidden;
     cursor: pointer; text-align: left; width: 100%;
+    min-height: 112px;
+    display: flex; flex-direction: column; justify-content: space-between;
     font-family: 'Outfit', sans-serif;
   }
   .pa-subj-card::before {
@@ -80,30 +82,39 @@ const styles = `
     transform: translateY(-2px);
   }
   .pa-subj-card.active::before { opacity: 1; background: linear-gradient(90deg, #a5b4fc, #38bdf8); }
-  .pa-subj-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.65rem; }
   .pa-subj-name {
     font-size: 1rem; font-weight: 700; color: #0f172a;
-    line-height: 1.3; margin-bottom: 0.45rem;
+    line-height: 1.35; margin-bottom: 0.75rem;
+    width: 100%;
   }
   .pa-subj-card.active .pa-subj-name { color: #ffffff; }
-  .pa-subj-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .pa-subj-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 0.5rem; width: 100%; margin-top: auto;
+  }
+  .pa-subj-meta-left { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; min-width: 0; }
   .pa-subj-code {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem; font-weight: 500;
     color: #475569; background: #f1f5f9;
     padding: 0.18rem 0.55rem; border-radius: 6px;
+    white-space: nowrap;
   }
   .pa-subj-card.active .pa-subj-code {
     background: rgba(255,255,255,0.16); color: #e0e7ff;
   }
-  .pa-subj-sem { font-size: 0.78rem; color: #64748b; font-weight: 500; }
+  .pa-subj-sem { font-size: 0.78rem; color: #64748b; font-weight: 500; white-space: nowrap; }
   .pa-subj-card.active .pa-subj-sem { color: rgba(224,231,255,0.85); }
   .pa-subj-pill {
     font-size: 0.68rem; font-weight: 600;
     padding: 0.18rem 0.6rem; border-radius: 99px;
+    background: #f1f5f9; color: #64748b;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0; line-height: 1.3;
+  }
+  .pa-subj-card.active .pa-subj-pill {
     background: rgba(255,255,255,0.18); color: #fff;
-    border: 1px solid rgba(255,255,255,0.22);
-    flex-shrink: 0;
+    border-color: rgba(255,255,255,0.22);
   }
 
   /* ── section bar ── */
@@ -599,15 +610,15 @@ const ProfessorAssignments = () => {
                   onClick={() => setSelectedSubject(sub._id)}
                   className={`pa-subj-card ${isActive ? 'active' : ''}`}
                 >
-                  <div className="pa-subj-top">
-                    <div className="pa-subj-name">{sub.name}</div>
-                    {isActive && <span className="pa-subj-pill">Selected</span>}
-                  </div>
+                  <div className="pa-subj-name">{sub.name}</div>
                   <div className="pa-subj-meta">
-                    <span className="pa-subj-code">{sub.code}</span>
-                    {sub.semester && (
-                      <span className="pa-subj-sem">{sub.semester.semesterName}</span>
-                    )}
+                    <div className="pa-subj-meta-left">
+                      <span className="pa-subj-code">{sub.code}</span>
+                      {sub.semester && (
+                        <span className="pa-subj-sem">{sub.semester.semesterName}</span>
+                      )}
+                    </div>
+                    <span className="pa-subj-pill">{isActive ? 'Selected' : 'View'}</span>
                   </div>
                 </button>
               );
