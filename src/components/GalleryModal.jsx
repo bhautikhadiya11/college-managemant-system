@@ -1,39 +1,44 @@
 // src/components/GalleryModal.jsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import ImagePreview from "./ImagePreview";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
   .gm-overlay {
-    position: fixed; inset: 0; z-index: 50;
-    background: rgba(15,23,42,0.65); backdrop-filter: blur(6px);
-    display: flex; align-items: center; justify-content: center; padding: 1rem;
+    position: fixed; inset: 0; z-index: 220;
+    background: rgba(15,23,42,0.68); backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom));
   }
   .gm-modal {
     font-family: 'Outfit', sans-serif;
-    background: #fff; border-radius: 24px; width: 100%; max-width: 860px;
-    max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
-    box-shadow: 0 24px 64px rgba(15,23,42,0.25);
+    background: #fff; border-radius: 22px; width: 100%; max-width: 860px;
+    max-height: min(90dvh, calc(100dvh - 1.5rem));
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(15,23,42,0.28);
   }
   .gm-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 1.25rem 1.75rem; border-bottom: 1.5px solid #f1f5f9; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.65rem;
+    padding: 1.1rem 1.4rem; border-bottom: 1.5px solid #f1f5f9; flex-shrink: 0;
+    background: #ffffff; position: relative; z-index: 2;
   }
   .gm-header-left { flex: 1; min-width: 0; }
-  .gm-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gm-date  { font-size: 0.78rem; color: #9ca3af; margin-top: 0.15rem; }
+  .gm-title { font-size: 1.1rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gm-date  { font-size: 0.78rem; color: #64748b; margin-top: 0.15rem; }
   .gm-count-pill {
-    display: inline-flex; align-items: center; gap: 0.35rem;
+    display: inline-flex; align-items: center; gap: 0.3rem;
     background: linear-gradient(135deg, #eef2ff, #f0f9ff);
     border: 1.5px solid #c7d2fe; color: #4338ca;
-    font-size: 0.75rem; font-weight: 700;
-    padding: 0.25rem 0.75rem; border-radius: 50px; margin: 0 1rem; flex-shrink: 0;
+    font-size: 0.72rem; font-weight: 700;
+    padding: 0.25rem 0.65rem; border-radius: 50px; flex-shrink: 0; white-space: nowrap;
   }
   .gm-close {
-    width: 36px; height: 36px; border-radius: 10px;
-    border: 1.5px solid #e8eaf0; background: #fff;
+    width: 38px; height: 38px; border-radius: 11px;
+    border: 1.5px solid #cbd5e1; background: #f8fafc;
     cursor: pointer; display: flex; align-items: center; justify-content: center;
-    color: #6b7280; font-size: 1.1rem; transition: all 0.15s; flex-shrink: 0;
+    color: #1e293b; transition: all 0.15s; flex-shrink: 0;
   }
   .gm-close:hover { background: #fee2e2; border-color: #fecdd3; color: #dc2626; }
 
@@ -56,12 +61,35 @@ const styles = `
 
   .gm-no-photos { text-align: center; padding: 3rem 1rem; color: #9ca3af; font-size: 0.9rem; }
 
-  @media (max-width: 700px) { .gm-grid { columns: 2; } .gm-body { padding: 1rem; } .gm-header { padding: 1rem 1.25rem; } }
-  @media (max-width: 420px) { .gm-grid { columns: 1; } }
+  @media (max-width: 700px) {
+    .gm-grid { columns: 2; }
+    .gm-body { padding: 1rem; }
+    .gm-header { padding: 0.9rem 1rem; }
+    .gm-title { font-size: 1rem; }
+  }
+  @media (max-width: 420px) {
+    .gm-grid { columns: 1; }
+    .gm-count-pill { padding: 0.2rem 0.5rem; font-size: 0.68rem; }
+  }
 `;
 
 const GalleryModal = ({ event, onClose }) => {
   const [currentIndex, setCurrentIndex] = useState(null);
+
+  useEffect(() => {
+    if (!event) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && currentIndex === null) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [event, currentIndex, onClose]);
+
   if (!event) return null;
 
   // Normalize photos array — support both event.photos (old) and event.images (new API)
@@ -80,7 +108,9 @@ const GalleryModal = ({ event, onClose }) => {
             {photos.length > 0 && (
               <span className="gm-count-pill">📸 {photos.length} photo{photos.length !== 1 ? 's' : ''}</span>
             )}
-            <button className="gm-close" onClick={onClose}>✕</button>
+            <button type="button" className="gm-close" onClick={onClose} aria-label="Close gallery modal">
+              <X size={18} strokeWidth={2.4} />
+            </button>
           </div>
 
           <div className="gm-body">

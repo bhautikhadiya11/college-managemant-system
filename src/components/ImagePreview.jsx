@@ -1,6 +1,6 @@
 // src/components/ImagePreview.jsx
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const ImagePreview = ({ images, currentIndex, setCurrentIndex, onClose }) => {
   const [zoom, setZoom] = useState(false);
@@ -27,31 +27,38 @@ const ImagePreview = ({ images, currentIndex, setCurrentIndex, onClose }) => {
   }, [currentIndex]);
 
   return (
-    <div className="fixed inset-0 bg-black/95 z-[999] flex items-center justify-center">
+    <div className="fixed inset-0 bg-black/95 z-[999] flex items-center justify-center" onClick={onClose}>
       {/* Close button */}
       <button
-        onClick={onClose}
-        className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+        type="button"
+        onClick={(e) => { e.stopPropagation(); onClose(); }}
+        aria-label="Close image preview"
+        className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition z-10 cursor-pointer"
       >
         <X size={22} />
       </button>
 
       {/* Navigation arrows */}
       <button
-        onClick={prev}
-        className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+        type="button"
+        onClick={(e) => { e.stopPropagation(); prev(); }}
+        aria-label="Previous image"
+        className="absolute left-3 md:left-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition z-10 cursor-pointer"
       >
         <ChevronLeft size={24} />
       </button>
       <button
-        onClick={next}
-        className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+        type="button"
+        onClick={(e) => { e.stopPropagation(); next(); }}
+        aria-label="Next image"
+        className="absolute right-3 md:right-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition z-10 cursor-pointer"
       >
         <ChevronRight size={24} />
       </button>
 
       {/* Image container with zoom toggle */}
       <div
+        onClick={(e) => e.stopPropagation()}
         className={`transition-all duration-300 ${
           zoom ? "w-[95vw] h-[90vh]" : "w-auto max-w-[85vw] max-h-[85vh]"
         }`}
@@ -78,6 +85,4 @@ const ImagePreview = ({ images, currentIndex, setCurrentIndex, onClose }) => {
   );
 };
 
-// Add useEffect for keyboard
-import { useEffect } from "react";
 export default ImagePreview;
