@@ -1,12 +1,17 @@
 import axios from 'axios';
 
-const CACHE_TTL_MS = 45 * 1000;
+const CACHE_TTL_MS = 20 * 1000;
 const referenceCache = new Map();
 
-const isCacheableRefUrl = (url = '') => (
-  /\/(departments|semesters|events)(\/|\?|$)/.test(url) ||
-  /\/(attendance\/subjects|assignment\/subjects|syllabus\/subjects)(\/|\?|$)/.test(url)
-);
+const isCacheableReadUrl = (url = '') => {
+  if (/\/(fees|auth|unread-count|next-)/.test(url)) return false;
+  if (/\/attendance\/subject\/[^/]+\/date\//.test(url)) return false;
+  return (
+    /\/(departments|semesters|events|notifications|syllabus|assignments)(\/|\?|$)/.test(url) ||
+    /\/student\/attendance(\/|\?|$)/.test(url) ||
+    /\/professor\/(attendance|assignment|syllabus)\/subjects(\/|\?|$)/.test(url)
+  );
+};
 
 export const clearApiReferenceCache = () => {
   referenceCache.clear();
@@ -18,7 +23,7 @@ export const setupAxiosFastCache = () => {
 
   const origGet = axios.get.bind(axios);
   axios.get = async (url, config = {}) => {
-    if (isCacheableRefUrl(url) && !config?.bypassCache) {
+    if (isCacheableReadUrl(url) && !config?.bypassCache) {
       const tokenKey =
         config?.headers?.Authorization ||
         sessionStorage.getItem('authToken') ||

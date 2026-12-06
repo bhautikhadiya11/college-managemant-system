@@ -1,5 +1,5 @@
 // src/student/StudentLayout.jsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, CalendarCheck, BookOpen, Bell,
@@ -208,6 +208,7 @@ const StudentLayout = () => {
   const location  = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unread, setUnread]           = useState(0);
+  const lastUnreadFetchRef            = useRef(0);
 
   useEffect(() => {
     const token = sessionStorage.getItem('authToken');
@@ -221,10 +222,12 @@ const StudentLayout = () => {
 
   useEffect(() => {
     let active = true;
-    const loadUnread = async () => {
+    const loadUnread = async (force = false) => {
       try {
+        if (!force && Date.now() - lastUnreadFetchRef.current < 15000) return;
         const token = sessionStorage.getItem('authToken');
         if (!token) return;
+        lastUnreadFetchRef.current = Date.now();
         const res = await axios.get('https://cms-backend-wl7u.onrender.com/api/notifications/unread-count', {
           headers: { Authorization: `Bearer ${token}` }
         });
@@ -238,8 +241,8 @@ const StudentLayout = () => {
       }
     };
 
-    loadUnread();
-    const iv = setInterval(loadUnread, 30000);
+    loadUnread(location.pathname === '/student/notifications');
+    const iv = setInterval(() => loadUnread(true), 30000);
     return () => {
       active = false;
       clearInterval(iv);

@@ -1,5 +1,6 @@
 // src/student/StudentGallery.jsx
 import { useState, useEffect } from "react";
+import axios from "axios";
 import GalleryCard  from "../../components/GalleryCard";
 import GalleryModal from "../../components/GalleryModal";
 import PageLoader from '../../components/PageLoader';
@@ -37,8 +38,8 @@ const Gallery = () => {
   const [loading, setLoading]         = useState(true);
 
   useEffect(() => {
-    fetch('https://cms-backend-wl7u.onrender.com/api/events')
-      .then(r => r.json())
+    axios.get('https://cms-backend-wl7u.onrender.com/api/events')
+      .then(res => res.data)
       .then(d => setEvents(Array.isArray(d) ? d : []))
       .catch(() => {})
       .finally(() => setLoading(false));
